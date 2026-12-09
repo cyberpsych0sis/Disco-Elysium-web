@@ -1,47 +1,83 @@
-# Astro Starter Kit: Basics
+# Revachol Public Archive
+
+An interactive, in-universe archive for **Disco Elysium** (ZA/UM), built with **Astro 5** and **Tailwind CSS v4**. It presents the game's characters, 24 psychological skills, and Thought Cabinet entries as a browsable RCM case ledger, complete with search, category filters, portraits, and cross-referenced detail views.
+
+This is a non-commercial fan project created for educational purposes.
+
+## Features
+
+- **Citizens dossier** — 70+ characters with portraits, factions, locations, aliases, and iconic quotes. Live text search plus filtering by 17 narrative categories.
+- **Neural skills registry** — all 24 skills grouped by their four governing attributes (Intellect, Psyche, Physique, Motorics), with a case-file dialog for each skill's elevated and depleted effects.
+- **Thought Cabinet** — every thought with its problem, resolution, incubation bonus, and permanent effect. Searchable and filterable by category.
+- **Case records** — Markdown-driven Content Collection for in-universe investigations.
+- **Disco Elysium design system** — a dark, weathered Martinaise palette, Space Grotesk / Libre Baskerville typography, and per-attribute accent colors defined as Tailwind v4 `@theme` tokens.
+- **Responsive** — mobile-first layouts that adapt from 360px phones to wide desktop screens.
+
+## Pages
+
+| Route | Description |
+| --- | --- |
+| `/` | Archive overview and case docket |
+| `/characters` | Searchable citizens dossier with category filters |
+| `/skills` | Skills grouped by attribute, with detail dialogs |
+| `/thoughts` | Searchable Thought Cabinet |
+
+## Tech Stack
+
+- [Astro](https://astro.build) 5 — static site generation, layouts, and content collections
+- [Tailwind CSS](https://tailwindcss.com) v4 via `@tailwindcss/vite`
+- TypeScript
+- Plain CSS with `color-mix()` and custom properties for the in-universe effects
+
+## Getting Started
+
+Requirements: **Node.js 18.17+** (20+ recommended) and npm.
 
 ```sh
-npm create astro@latest -- --template basics
+# install dependencies
+npm install
+
+# start the development server at http://localhost:4321
+npm run dev
+
+# production build into ./dist
+npm run build
+
+# preview the production build locally
+npm run preview
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
-
-## 🚀 Project Structure
-
-Inside of your Astro project, you'll see the following folders and files:
+## Project Structure
 
 ```text
 /
 ├── public/
-│   └── favicon.svg
-├── src
-│   ├── assets
-│   │   └── astro.svg
-│   ├── components
-│   │   └── Welcome.astro
-│   ├── layouts
-│   │   └── Layout.astro
-│   └── pages
-│       └── index.astro
-└── package.json
+│   ├── characters/          # character portraits (.webp)
+│   └── skills/              # skill portraits (.webp)
+├── src/
+│   ├── components/          # Header, Footer, cards
+│   ├── content/
+│   │   └── cases/           # Markdown case records
+│   ├── data/                # characters.json, skills.json, thoughts.json
+│   ├── layouts/             # Layout.astro (shared shell + <head>)
+│   ├── lib/                 # archive.ts — lookups and cross-references
+│   ├── pages/               # file-based routes
+│   ├── styles/              # global.css (@theme design tokens)
+│   ├── types/               # disco.ts data interfaces
+│   └── content.config.ts    # Content Collection schema
+└── astro.config.mjs
 ```
 
-To learn more about the folder structure of an Astro project, refer to [our guide on project structure](https://docs.astro.build/en/basics/project-structure/).
+## Data Model
 
-## 🧞 Commands
+The archive is driven by three typed JSON datasets:
 
-All commands are run from the root of the project, from a terminal:
+- `characters.json` — id, name, category, role, faction, location, description, iconic quote
+- `skills.json` — id, name, attribute, color, tagline, description, raised/low effects
+- `thoughts.json` — id, name, category, internalization time, problem, temporary and permanent bonuses
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
+`src/lib/archive.ts` exposes typed helpers and lookup maps, and derives relationships between characters, skills, and thoughts so the sections can cross-reference each other.
 
-## 👀 Want to learn more?
+## Credits
 
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
-# Disco-Elysium-web
+Disco Elysium and all related characters, dialogue, skills, and lore are the intellectual property of **ZA/UM**. This site is a non-commercial fan and educational project and is not affiliated with or endorsed by ZA/UM.
