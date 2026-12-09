@@ -1,0 +1,242 @@
+[
+  {
+    "id": "logic",
+    "name": "Logic",
+    "attribute": "Intellect",
+    "color": "#5b8296",
+    "tagline": "Wield raw intellectual power. Deduce the world.",
+    "description": "The cold, clean machinery of reason. Logic turns scattered facts into conclusions and refuses to let sentiment blur the equation.",
+    "raisedEffect": "Deductions snap into place; contradictions become impossible to ignore.",
+    "lowEffect": "Facts float free of one another and even simple chains of cause and effect feel fragile."
+  },
+  {
+    "id": "encyclopedia",
+    "name": "Encyclopedia",
+    "attribute": "Intellect",
+    "color": "#5b8296",
+    "tagline": "Call upon all your knowledge. Produce fascinating trivia.",
+    "description": "A vast, waterlogged library of half-remembered history, doctrine, cocktail recipes, and useless brilliance.",
+    "raisedEffect": "The right fact surfaces at the right moment, usually with an anecdote attached.",
+    "lowEffect": "Knowledge stalls at the tip of the tongue; names, dates, and precedents arrive late."
+  },
+  {
+    "id": "rhetoric",
+    "name": "Rhetoric",
+    "attribute": "Intellect",
+    "color": "#5b8296",
+    "tagline": "Practice the art of persuasion. Enjoy rigorous intellectual discourse.",
+    "description": "Language as a weapon and a handshake. Rhetoric finds the weak joint in an argument and presses until it yields.",
+    "raisedEffect": "Arguments land with precision and opponents are pulled into your frame of reference.",
+    "lowEffect": "Every exchange becomes a skirmish; even reasonable points sound like noise."
+  },
+  {
+    "id": "drama",
+    "name": "Drama",
+    "attribute": "Intellect",
+    "color": "#5b8296",
+    "tagline": "Play the actor. Lie — and detect lies.",
+    "description": "The part you choose to play, and the tells everyone else forgets to hide. Drama turns conversation into staging.",
+    "raisedEffect": "Performance and detection sharpen; sincerity becomes a role you can put on or take off.",
+    "lowEffect": "Gestures ring false, and the performance is read before a word is spoken."
+  },
+  {
+    "id": "conceptualization",
+    "name": "Conceptualization",
+    "attribute": "Intellect",
+    "color": "#5b8296",
+    "tagline": "Understand creativity. See Art in the world.",
+    "description": "The faculty that names the shape of a thing before anyone else can see it — for better or for worse.",
+    "raisedEffect": "A idea forms quickly and finds language before it dissolves.",
+    "lowEffect": "Language tangles around the concept; the insight remains vivid but unspeakable."
+  },
+  {
+    "id": "visual-calculus",
+    "name": "Visual Calculus",
+    "attribute": "Intellect",
+    "color": "#5b8296",
+    "tagline": "Reconstruct crime scenes. Make laws of physics work for the Law.",
+    "description": "Trajectories, angles, blood spatter, and impossible geometry arranged into a coherent account of what happened.",
+    "raisedEffect": "Physical evidence becomes testimony; the scene reconstructs itself in the mind's eye.",
+    "lowEffect": "The evidence stays mute; angles and distances refuse to resolve into a story."
+  },
+  {
+    "id": "volition",
+    "name": "Volition",
+    "attribute": "Psyche",
+    "color": "#b96791",
+    "tagline": "Hold yourself together. Keep your Morale up.",
+    "description": "The fortress wall of the self. Volition decides whether Harry stands, bends, or answers the void's invitation.",
+    "raisedEffect": "Morale holds under insult, failure, and hangover; the mind keeps its perimeter.",
+    "lowEffect": "The mind bargains with oblivion and the smallest setback sounds like an ending."
+  },
+  {
+    "id": "inland-empire",
+    "name": "Inland Empire",
+    "attribute": "Psyche",
+    "color": "#b96791",
+    "tagline": "Hunches and gut feelings. Dreams in waking life.",
+    "description": "The unconscious speaking in riddles, symbols, and the occasional aggressively specific hallucination.",
+    "raisedEffect": "Gut feelings arrive with strange authority and point toward hidden patterns.",
+    "lowEffect": "Omens grow noisy and misleading; intuition mistakes static for a signal."
+  },
+  {
+    "id": "empathy",
+    "name": "Empathy",
+    "attribute": "Psyche",
+    "color": "#b96791",
+    "tagline": "Understand others. Work your mirror neurons.",
+    "description": "The ability to feel the room's temperature and locate the grief, fear, or longing beneath someone's words.",
+    "raisedEffect": "Emotions read clearly; unspoken pain leaves a legible trace.",
+    "lowEffect": "The feeling in the room goes unnoticed until it has already passed."
+  },
+  {
+    "id": "authority",
+    "name": "Authority",
+    "attribute": "Psyche",
+    "color": "#b96791",
+    "tagline": "Intimidate the public. Assert yourself.",
+    "description": "The gravity of the badge, the uniform, and the certainty that you have the right to ask questions.",
+    "raisedEffect": "Presence fills the space; the badge does its work before a threat is needed.",
+    "lowEffect": "Authority sounds borrowed, and everyone in earshot can hear the difference."
+  },
+  {
+    "id": "esprit-de-corps",
+    "name": "Esprit de Corps",
+    "attribute": "Psyche",
+    "color": "#b96791",
+    "tagline": "Connect to Station 41. Understand cop culture.",
+    "description": "The shared instinct of the Precinct 41 tribe — its rituals, loyalties, grudges, and remarkably specific slang.",
+    "raisedEffect": "You feel the 41st behind you and recognize its codes in every conversation.",
+    "lowEffect": "Cop culture becomes a foreign language spoken by people who used to be your friends."
+  },
+  {
+    "id": "suggestion",
+    "name": "Suggestion",
+    "attribute": "Psyche",
+    "color": "#b96791",
+    "tagline": "Charm men and women. Play the puppet-master.",
+    "description": "Soft influence, careful timing, and the art of making another person's idea feel like their own.",
+    "raisedEffect": "A well-placed phrase can steer a conversation without leaving fingerprints.",
+    "lowEffect": "Influence slips away; the words land, but nothing takes root."
+  },
+  {
+    "id": "endurance",
+    "name": "Endurance",
+    "attribute": "Physique",
+    "color": "#e65c55",
+    "tagline": "Take the blows. Don't let the world kill you.",
+    "description": "The body's talent for continuing after the sensible part has already filed a complaint.",
+    "raisedEffect": "Pain becomes survivable; exhaustion, alcohol, and impact fail to end the conversation.",
+    "lowEffect": "Every blow lands at full volume and the body keeps asking to stop."
+  },
+  {
+    "id": "pain-threshold",
+    "name": "Pain Threshold",
+    "attribute": "Physique",
+    "color": "#e65c55",
+    "tagline": "Shrug off the pain. They'll have to hurt you more.",
+    "description": "A negotiated relationship with suffering, in which the body agrees not to make a spectacle of itself.",
+    "raisedEffect": "Discomfort becomes background noise and injury stops dictating the pace.",
+    "lowEffect": "Sensation swamps thought; the smallest ache becomes an argument."
+  },
+  {
+    "id": "physical-instrument",
+    "name": "Physical Instrument",
+    "attribute": "Physique",
+    "color": "#e65c55",
+    "tagline": "Flex powerful muscles. Enjoy healthy organs.",
+    "description": "Muscle, mass, and the simple old argument that a sufficiently large body is its own credential.",
+    "raisedEffect": "The body answers immediately; presence becomes force without a word.",
+    "lowEffect": "Strength feels hypothetical, and the world notices."
+  },
+  {
+    "id": "electrochemistry",
+    "name": "Electrochemistry",
+    "attribute": "Physique",
+    "color": "#e65c55",
+    "tagline": "Go to party planet. Love and be loved by drugs.",
+    "description": "Appetite translated into chemistry — desire, reward, intoxication, and the brain's enthusiastic participation in all three.",
+    "raisedEffect": "Desire and reward become legible; you read appetites as clearly as your own.",
+    "lowEffect": "Chemistry steers the wheel while you argue with the passenger seat."
+  },
+  {
+    "id": "shivers",
+    "name": "Shivers",
+    "attribute": "Physique",
+    "color": "#e65c55",
+    "tagline": "Raise the hair on your neck. Tune in to the city.",
+    "description": "Revachol pressing against the skin: wind, salt, diesel, history, and the strange intimacy of a place that remembers you.",
+    "raisedEffect": "The city speaks in textures and fragments; the land itself offers testimony.",
+    "lowEffect": "Revachol falls silent; the wind carries weather and nothing else."
+  },
+  {
+    "id": "half-light",
+    "name": "Half Light",
+    "attribute": "Physique",
+    "color": "#e65c55",
+    "tagline": "Let the body take control. Threaten people.",
+    "description": "The animal calculus of danger. Half Light decides whether a shadow is a threat and what the body should do about it.",
+    "raisedEffect": "Danger sharpens into instinct; reaction arrives before deliberation.",
+    "lowEffect": "Threat detection runs hot, finding menace in corners that hold nothing."
+  },
+  {
+    "id": "hand-eye-coordination",
+    "name": "Hand/Eye Coordination",
+    "attribute": "Motorics",
+    "color": "#d6b84a",
+    "tagline": "Ready? Aim and fire.",
+    "description": "The clean line between seeing a target and putting your hands exactly where they need to be.",
+    "raisedEffect": "The aim settles; fine motor work feels inevitable rather than attempted.",
+    "lowEffect": "Hands lag behind intent and precision dissolves at the crucial moment."
+  },
+  {
+    "id": "perception",
+    "name": "Perception",
+    "attribute": "Motorics",
+    "color": "#d6b84a",
+    "tagline": "See, hear, and smell everything. Let no detail go unnoticed.",
+    "description": "The senses turned up to an almost unreasonable degree: a smear on the floor, a smell in the corridor, a twitch in a face.",
+    "raisedEffect": "Small details step forward; the scene yields more than it meant to.",
+    "lowEffect": "The important detail hides in plain sight and the room feels bluriously incomplete."
+  },
+  {
+    "id": "reaction-speed",
+    "name": "Reaction Speed",
+    "attribute": "Motorics",
+    "color": "#d6b84a",
+    "tagline": "The quickest to react. An untouchable man.",
+    "description": "The nervous system in its most aggressive mode: movement before thought, timing before planning.",
+    "raisedEffect": "You catch the opening, dodge the mistake, and move while others are still deciding.",
+    "lowEffect": "The moment passes before the body receives the message."
+  },
+  {
+    "id": "savoir-faire",
+    "name": "Savoir Faire",
+    "attribute": "Motorics",
+    "color": "#d6b84a",
+    "tagline": "Sneak under their noses. Stun with immense panache.",
+    "description": "Physical grace with an audience. Savoir Faire turns movement into style and intrusion into performance.",
+    "raisedEffect": "Approach and exit arrive with panache; impossible entries look almost casual.",
+    "lowEffect": "Every approach becomes a collision and every exit loses its flourish."
+  },
+  {
+    "id": "interfacing",
+    "name": "Interfacing",
+    "attribute": "Motorics",
+    "color": "#d6b84a",
+    "tagline": "Master machines. Pick locks and pockets.",
+    "description": "Fingers that understand mechanisms, from jammed locks and unfamiliar radios to watches, pockets, and vending machines.",
+    "raisedEffect": "Machines yield their secrets; locks, circuits, and mechanisms become conversational.",
+    "lowEffect": "Locks resist, devices sulk, and every button seems placed personally against you."
+  },
+  {
+    "id": "composure",
+    "name": "Composure",
+    "attribute": "Motorics",
+    "color": "#d6b84a",
+    "tagline": "Straighten your back. Keep your poker face.",
+    "description": "The face as a sealed envelope. Composure keeps impulse, panic, and delight from writing all over it.",
+    "raisedEffect": "The poker face holds; nerves and impulses stay behind the eyes.",
+    "lowEffect": "The face betrays the thought before the mouth can edit it."
+  }
+]

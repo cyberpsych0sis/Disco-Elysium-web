@@ -1,0 +1,134 @@
+[
+  {
+    "id": "indirect-modes-of-taxation",
+    "name": "Indirect Modes of Taxation",
+    "category": "Politics & Economics",
+    "internalizationTime": "45 min",
+    "problem": "Every coin that leaves your pocket seems to vanish into a fog of levies, duties, and emergency decrees.",
+    "temporaryBonus": "Arguments about budgets and tariffs come easily; receipts suddenly make sense.",
+    "solution": "You trace the money from the dock crane to the RCM payroll and learn who pays for the weather.",
+    "permanentBonus": "You keep an instinct for who profits from a rule, and who merely recites it.",
+    "flavorText": "A thought for the man who has never held a coin he couldn't explain."
+  },
+  {
+    "id": "cop-of-the-apocalypse",
+    "name": "Cop of the Apocalypse",
+    "category": "Cop Culture & Duty",
+    "internalizationTime": "90 min",
+    "problem": "The city is ending, and you are still filling out forms. The badge feels like a costume in a play nobody is directing.",
+    "temporaryBonus": "A grim clarity: you can keep moving while the world comes apart around the docket.",
+    "solution": "You decide that the last honest job is to witness the collapse accurately, one case at a time.",
+    "permanentBonus": "A steady hand for disaster and a permanent suspicion of anyone selling salvation.",
+    "flavorText": "When the sky falls, somebody still has to file the report."
+  },
+  {
+    "id": "hobocop",
+    "name": "Hobocop",
+    "category": "Cop Culture & Duty",
+    "internalizationTime": "30 min",
+    "problem": "Your badge has stopped opening doors. Sleeping rough has made you a different kind of authority.",
+    "temporaryBonus": "The streets read like familiar text; shortcuts and shelters appear where others see alleys.",
+    "solution": "You stop apologising for the uniform and start borrowing its authority from people who never had one.",
+    "permanentBonus": "A talent for reading a room from its cracks and its overturned bins.",
+    "flavorText": "There is no precinct left, only the long sidewalk and the badge in your pocket."
+  },
+  {
+    "id": "the-fifteenth-indotribe",
+    "name": "The Fifteenth Indotribe",
+    "category": "Identity & Psyche",
+    "internalizationTime": "60 min",
+    "problem": "You cannot remember which version of you is telling the story, and the others are getting louder.",
+    "temporaryBonus": "Your mind holds several selves at once; contradictions stop feeling like emergencies.",
+    "solution": "You accept that a person is a committee, and that the chair is elected badly every morning.",
+    "permanentBonus": "Ease with your own contradictions and a sharper ear for other people's.",
+    "flavorText": "Fifteen tribes, one skull, no constitution."
+  },
+  {
+    "id": "the-kindness-of-the-untouchables",
+    "name": "The Kindness of the Untouchables",
+    "category": "The City & Its People",
+    "internalizationTime": "45 min",
+    "problem": "The people everyone steps around have been watching you more carefully than anyone who shook your hand.",
+    "temporaryBonus": "You notice small mercies: who leaves a door open, who saves a seat, who looks away.",
+    "solution": "You learn that dignity is often a quiet arrangement between people who are never thanked.",
+    "permanentBonus": "A reflex for spotting the person at the edge of the room who holds it together.",
+    "flavorText": "Revachol's forgotten citizens have excellent eyesight."
+  },
+  {
+    "id": "the-limits-of-segregated-ambition",
+    "name": "The Limits of Segregated Ambition",
+    "category": "Politics & Economics",
+    "internalizationTime": "60 min",
+    "problem": "Every door seems to lead to a room already assigned to someone else's surname.",
+    "temporaryBonus": "You read the invisible map of who is allowed where, and can name its rules out loud.",
+    "solution": "You stop treating the map as nature and start treating it as a document with an author.",
+    "permanentBonus": "An allergy to arguments that call a fence a tradition.",
+    "flavorText": "A border drawn in chalk still knows how to bite."
+  },
+  {
+    "id": "the-deserter",
+    "name": "The Deserter",
+    "category": "Identity & Psyche",
+    "internalizationTime": "120 min",
+    "problem": "A man with no papers follows you through the rain, asking questions you have avoided for years.",
+    "temporaryBonus": "Your memory of the war sharpens; a name, a date, and a smell return with unpleasant precision.",
+    "solution": "You listen to the story all the way to its ending, even though it implicates the badge you are wearing.",
+    "permanentBonus": "Tolerance for uncomfortable testimony and a distrust of clean official versions.",
+    "flavorText": "Some men leave the army. The army never leaves the men."
+  },
+  {
+    "id": "jamais-vu",
+    "name": "Jamais Vu",
+    "category": "Identity & Psyche",
+    "internalizationTime": "25 min",
+    "problem": "A corridor you have never entered arrives already familiar, down to the stain by the radiator.",
+    "temporaryBonus": "For a moment the world feels rehearsed; you anticipate a line before anyone speaks it.",
+    "solution": "You stop hunting for the original scene and accept that memory sometimes runs ahead of experience.",
+    "permanentBonus": "Sensitivity to repeating patterns in conversations and in cities.",
+    "flavorText": "The mind is a bad archivist with excellent timing."
+  },
+  {
+    "id": "the-hall-of-illegal-music",
+    "name": "The Hall of Illegal Music",
+    "category": "The City & Its People",
+    "internalizationTime": "35 min",
+    "problem": "A basement full of forbidden records keeps changing the shape of your thoughts before you can name them.",
+    "temporaryBonus": "Rhythm gets under your skin; you notice tempo in footsteps, machinery, and arguments.",
+    "solution": "You let the music finish its sentence instead of translating it into police language.",
+    "permanentBonus": "An ear for the beat beneath a crowd and a fondness for rooms without permits.",
+    "flavorText": "Some songs are contraband because they remember too much."
+  },
+  {
+    "id": "the-precinct-de-reverser",
+    "name": "The Precinct de Reverser",
+    "category": "Cop Culture & Duty",
+    "internalizationTime": "75 min",
+    "problem": "The station's filing system has begun to file you back: every report you write returns with your handwriting.",
+    "temporaryBonus": "You navigate bureaucracy with unnatural fluency and can find any form by its smell.",
+    "solution": "You realise the archive is not a record of the city but a machine for producing the city it describes.",
+    "permanentBonus": "Suspicion of paperwork, and the patience to read it anyway.",
+    "flavorText": "The paper never lies. It simply decides what counts as truth."
+  },
+  {
+    "id": "volumetric-shit-compressor",
+    "name": "Volumetric Shit Compressor",
+    "category": "The Body & The Abyss",
+    "internalizationTime": "20 min",
+    "problem": "A machine in the harbour promises to solve a problem nobody has the courage to measure.",
+    "temporaryBonus": "Your thoughts become monstrously practical; scale and volume stop intimidating you.",
+    "solution": "You confront the sheer quantity of the world's waste and find an ugly kind of equilibrium in it.",
+    "permanentBonus": "The ability to look at an overwhelming mess and begin with the first bucket.",
+    "flavorText": "Civilisation is a plumbing problem with better press."
+  },
+  {
+    "id": "manana-manana",
+    "name": "Mañana, Mañana",
+    "category": "The Body & The Abyss",
+    "internalizationTime": "40 min",
+    "problem": "Tomorrow keeps arriving with the same unpaid bills and the same hangover, only louder.",
+    "temporaryBonus": "You discover the strange luxury of postponement; the mind unclenches when nothing is decided.",
+    "solution": "You learn the difference between rest and avoidance, and choose the one that lets you stand up.",
+    "permanentBonus": "Permission to begin again, and a cheap alarm clock in your head.",
+    "flavorText": "Mañana is not a place. It is a very small, very stubborn hope."
+  }
+]
