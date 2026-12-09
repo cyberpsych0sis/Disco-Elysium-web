@@ -1,6 +1,69 @@
 ---
 // src/components/Footer.astro
 const currentYear = new Date().getFullYear();
+
+// Verbatim excerpts from Disco Elysium, attributed to the skill that speaks them.
+// The check difficulty/outcome labels are stylistic — they colour-code the line.
+const quotes = [
+  {
+    skill: 'Shivers',
+    color: '#e65c55',
+    outcome: 'success',
+    label: 'MEDIUM: SUCCESS',
+    text: 'I am La Revacholière. I am the city.',
+  },
+  {
+    skill: 'Inland Empire',
+    color: '#b96791',
+    outcome: 'success',
+    label: 'TRIVIAL: SUCCESS',
+    text: 'This is a man with a lot of past, but little present. And almost no future.',
+  },
+  {
+    skill: 'Volition',
+    color: '#b96791',
+    outcome: 'success',
+    label: 'CHALLENGING: SUCCESS',
+    text: "No. This is somewhere to be. This is all you have, but it's still something. Streets and sodium lights. The sky, the world. You're still alive.",
+  },
+  {
+    skill: 'Perception',
+    color: '#d6b84a',
+    outcome: 'success',
+    label: 'EASY: SUCCESS',
+    text: 'There is a radio in the distance. A radio of the world. Good morning, Elysium. Soon you will return to the world.',
+  },
+  {
+    skill: 'Empathy',
+    color: '#b96791',
+    outcome: 'success',
+    label: 'EASY: SUCCESS',
+    text: "The tiny apes are doing all they can to be better. It's not their fault.",
+  },
+  {
+    skill: 'Logic',
+    color: '#5b8296',
+    outcome: 'failure',
+    label: 'MEDIUM: FAILURE',
+    text: "Sorry. You're not coming up with anything. Again, the pieces are there — it's just not coming together.",
+  },
+  {
+    skill: 'Drama',
+    color: '#5b8296',
+    outcome: 'failure',
+    label: 'TRIVIAL: FAILURE',
+    text: 'She thinks you are an idiot, sire.',
+  },
+  {
+    skill: 'Electrochemistry',
+    color: '#e65c55',
+    outcome: 'failure',
+    label: 'MEDIUM: FAILURE',
+    text: 'The funk soul brother at the back of his head has gone dark. Forever.',
+  },
+] as const;
+
+const first = quotes[0];
 ---
 
 <footer class="footer">
@@ -15,12 +78,12 @@ const currentYear = new Date().getFullYear();
         <p class="footer-desc">
           Official case ledger and biographical archive of citizens, psychological skills, and ideological developments documented throughout the Martinaise district.
         </p>
-        <div class="in-game-quote">
+        <div class="in-game-quote" data-rotator style={`border-left-color: ${first.color};`}>
           <div class="quote-header">
-            <span class="skill-name">SHIVERS</span>
-            <span class="check-success">[MEDIUM: SUCCESS]</span>
+            <span class="skill-name" data-skill style={`color: ${first.color};`}>{first.skill}</span>
+            <span class={`check ${first.outcome}`} data-outcome>{first.label}</span>
           </div>
-          <span class="quote-text">“Sunrise, Parabellum. I am the city and the city is you.”</span>
+          <span class="quote-text" data-text>{first.text}</span>
         </div>
       </div>
 
@@ -59,6 +122,50 @@ const currentYear = new Date().getFullYear();
     </div>
   </div>
 </footer>
+
+<script define:vars={{ quotes }}>
+  const rotator = document.querySelector('[data-rotator]');
+
+  if (rotator) {
+    const skillEl = rotator.querySelector('[data-skill]');
+    const outcomeEl = rotator.querySelector('[data-outcome]');
+    const textEl = rotator.querySelector('[data-text]');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    let index = 0;
+    let paused = false;
+    let timer = null;
+
+    const show = (nextIndex) => {
+      const quote = quotes[nextIndex];
+      skillEl.textContent = quote.skill;
+      skillEl.style.color = quote.color;
+      rotator.style.borderLeftColor = quote.color;
+      outcomeEl.textContent = quote.label;
+      outcomeEl.className = 'check ' + quote.outcome;
+      textEl.textContent = quote.text;
+    };
+
+    const advance = () => {
+      if (paused) return;
+      index = (index + 1) % quotes.length;
+      textEl.style.opacity = '0';
+      window.setTimeout(() => {
+        show(index);
+        textEl.style.opacity = '1';
+      }, reduceMotion.matches ? 0 : 320);
+    };
+
+    if (!reduceMotion.matches) {
+      timer = window.setInterval(advance, 8000);
+    }
+
+    rotator.addEventListener('mouseenter', () => { paused = true; });
+    rotator.addEventListener('mouseleave', () => { paused = false; });
+    rotator.addEventListener('focusin', () => { paused = true; });
+    rotator.addEventListener('focusout', () => { paused = false; });
+  }
+</script>
 
 <style>
   .footer {
@@ -141,8 +248,14 @@ const currentYear = new Date().getFullYear();
     font-weight: 800;
   }
 
-  .check-success {
+  .check.success {
     color: #4ade80;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+  }
+
+  .check.failure {
+    color: #e5675f;
     font-weight: 800;
     letter-spacing: 0.08em;
   }
@@ -153,6 +266,14 @@ const currentYear = new Date().getFullYear();
     font-style: italic;
     color: #ede7dc;
     line-height: 1.45;
+    min-height: 4.35em;
+    transition: opacity 0.32s ease;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .quote-text {
+      transition: none;
+    }
   }
 
   .col-title {
