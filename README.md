@@ -6,10 +6,10 @@ This is a non-commercial fan project created for educational purposes.
 
 ## Features
 
-- **Citizens dossier** — 70+ characters with portraits, factions, locations, aliases, and iconic quotes. Live text search plus filtering by 17 narrative categories.
+- **Citizens dossier** — 80 characters with portraits, factions, locations, aliases, and iconic quotes. Live text search plus filtering by 17 narrative categories.
 - **Neural skills registry** — all 24 skills grouped by their four governing attributes (Intellect, Psyche, Physique, Motorics), with a case-file dialog for each skill's elevated and depleted effects.
 - **Thought Cabinet** — every thought with its problem, resolution, incubation bonus, and permanent effect. Searchable and filterable by category.
-- **Case records** — Markdown-driven Content Collection for in-universe investigations.
+- **Case ledger** — Markdown-driven Content Collection rendered as a case list and dynamic detail pages (`/cases/[slug]`), with each file cross-referencing its citizens, skills, and thoughts.
 - **Disco Elysium design system** — a dark, weathered Martinaise palette, Space Grotesk / Libre Baskerville typography, and per-attribute accent colors defined as Tailwind v4 `@theme` tokens.
 - **Responsive** — mobile-first layouts that adapt from 360px phones to wide desktop screens.
 
@@ -18,9 +18,22 @@ This is a non-commercial fan project created for educational purposes.
 | Route | Description |
 | --- | --- |
 | `/` | Archive overview and case docket |
+| `/cases` | Case ledger listing every investigation |
+| `/cases/[slug]` | Dynamic case file with linked citizens, skills, and thoughts |
 | `/characters` | Searchable citizens dossier with category filters |
 | `/skills` | Skills grouped by attribute, with detail dialogs |
 | `/thoughts` | Searchable Thought Cabinet |
+
+## JSON API
+
+The archive is also exposed as static JSON endpoints, generated at build time:
+
+| Endpoint | Contents |
+| --- | --- |
+| `/api/characters.json` | All 80 character records |
+| `/api/skills.json` | All 24 skills |
+| `/api/thoughts.json` | All Thought Cabinet entries |
+| `/api/cases.json` | Case frontmatter plus a link to each case page |
 
 ## Tech Stack
 
