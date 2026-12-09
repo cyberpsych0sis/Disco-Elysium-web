@@ -711,15 +711,23 @@ function getInitials(name: string): string {
 
 
   .skill-dialog {
+    /* Tailwind preflight resets the UA `margin: auto` that normally centers
+       a modal <dialog>; restore it so the panel sits in the viewport center. */
+    position: fixed;
+    inset: 0;
+    margin: auto;
     width: min(980px, calc(100vw - 2rem));
     max-width: 980px;
+    max-height: calc(100vh - 2rem);
+    max-height: calc(100dvh - 2rem);
     padding: 0;
     border: 1px solid #44525d;
     border-top: 3px solid var(--dialog-color, #5b8296);
     background: #14191e;
     color: var(--text-primary);
     box-shadow: 0 28px 90px rgba(0, 0, 0, 0.65), 0 0 0 1px color-mix(in srgb, var(--dialog-color, #5b8296) 18%, transparent);
-    overflow: visible;
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 
   .skill-dialog::backdrop {
@@ -1189,6 +1197,31 @@ function getInitials(name: string): string {
   @keyframes dialog-content-out {
     from { opacity: 1; transform: translateY(0); }
     to { opacity: 0; transform: translateY(6px); }
+  }
+
+  @media (max-width: 720px) {
+    .dialog-layout {
+      grid-template-columns: 1fr;
+      min-height: 0;
+    }
+
+    .dialog-portrait {
+      min-height: 220px;
+      border-right: 0;
+      border-bottom: 1px solid #31414d;
+    }
+
+    .dialog-body {
+      padding: 1.5rem 1.25rem;
+    }
+
+    .dialog-effects {
+      grid-template-columns: 1fr;
+    }
+
+    .dialog-skill-name {
+      font-size: clamp(1.7rem, 8vw, 2.4rem);
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
