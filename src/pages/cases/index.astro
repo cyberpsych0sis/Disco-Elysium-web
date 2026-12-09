@@ -1,0 +1,116 @@
+---
+// src/pages/cases/index.astro
+import Layout from '../../layouts/Layout.astro';
+import { getCollection } from 'astro:content';
+import { characterById, skillById, thoughtById } from '../../lib/archive';
+
+const entries = await getCollection('cases');
+const cases = entries.sort((a, b) => a.data.caseCode.localeCompare(b.data.caseCode));
+
+const statusStyles: Record<string, string> = {
+  OPEN: 'border-emerald-400/50 bg-emerald-400/10 text-emerald-300',
+  ACTIVE: 'border-accent-orange/60 bg-accent-orange/10 text-accent-orange-bright',
+  CLASSIFIED: 'border-red-400/50 bg-red-400/10 text-red-300',
+  RESOLVED: 'border-sky-400/50 bg-sky-400/10 text-sky-300',
+};
+
+function linkedCount(ids: string[], lookup: Map<string, unknown>) {
+  return ids.filter((id) => lookup.has(id)).length;
+}
+---
+
+<Layout
+  title="Case Ledger — Disco Elysium"
+  description="RCM case records from Martinaise: investigations, forensic findings, and the citizens, skills, and thoughts connected to each file."
+  activeTab="cases"
+>
+  <section class="relative overflow-hidden border-b border-border-main bg-[radial-gradient(circle_at_50%_10%,#222830_0%,#15181b_80%)]">
+    <div class="mx-auto w-full max-w-6xl px-5 pt-14 pb-10 sm:px-6 sm:pt-16">
+      <div class="inline-flex flex-wrap items-center gap-3 border border-accent-orange px-3 py-1.5">
+        <span class="text-[0.68rem] font-extrabold tracking-[0.16em] text-accent-orange-bright uppercase">RCM Case Ledger</span>
+        <span class="font-mono text-[0.68rem] tracking-[0.1em] text-text-secondary">INDEX // MARTINAISE-CASES</span>
+      </div>
+
+      <h1 class="mt-5 text-[clamp(2rem,4vw,3rem)] font-bold leading-tight tracking-[0.12em] text-text-primary uppercase">
+        Open Case Files
+      </h1>
+      <p class="mt-3 max-w-3xl font-serif text-base italic leading-relaxed text-text-secondary sm:text-lg">
+        Field investigations recorded by the Revachol Citizens Militia in Martinaise. Each file links the witnesses, neural skills, and ideological thoughts that shaped the inquiry.
+      </p>
+
+      <p class="mt-6 inline-flex items-center gap-3 text-[0.7rem] font-bold tracking-[0.16em] text-text-secondary uppercase">
+        <span class="h-px w-7 bg-accent-orange" aria-hidden="true"></span>
+        {cases.length} {cases.length === 1 ? 'case' : 'cases'} on record
+      </p>
+    </div>
+  </section>
+
+  <div class="mx-auto w-full max-w-6xl px-5 py-12 sm:px-6">
+    {cases.length === 0 ? (
+      <div class="border border-dashed border-border-main bg-bg-surface/40 px-6 py-16 text-center">
+        <p class="font-mono text-3xl text-accent-orange" aria-hidden="true">∅</p>
+        <h2 class="mt-3 text-lg font-bold tracking-[0.12em] text-text-primary uppercase">No case files available</h2>
+        <p class="mx-auto mt-2 max-w-md text-sm text-text-secondary">
+          The archive has no records yet. Once a case is filed in the Content Collection it will appear here.
+        </p>
+      </div>
+    ) : (
+      <ul class="grid grid-cols-1 gap-5 md:grid-cols-2">
+        {cases.map((entry) => {
+          const { caseCode, title, district, status, leadOfficer, summary, date, characterIds, skillIds, thoughtIds } = entry.data;
+          const characters = linkedCount(characterIds, characterById);
+          const skills = linkedCount(skillIds, skillById);
+          const thoughts = linkedCount(thoughtIds, thoughtById);
+          return (
+            <li class="min-w-0">
+              <a
+                href={`/cases/${entry.id}`}
+                class="group flex h-full min-w-0 flex-col border border-border-main border-t-[3px] border-t-accent-orange bg-bg-surface p-6 transition duration-200 hover:-translate-y-1 hover:border-accent-orange/60 hover:shadow-[0_14px_34px_rgba(0,0,0,0.45)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-orange-bright"
+              >
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                  <span class="font-mono text-[0.7rem] tracking-[0.14em] text-text-muted">{caseCode}</span>
+                  <span class={`border px-2.5 py-1 text-[0.62rem] font-bold tracking-[0.14em] uppercase ${statusStyles[status] ?? 'border-border-main text-text-secondary'}`}>
+                    {status}
+                  </span>
+                </div>
+
+                <h2 class="mt-4 text-xl font-bold leading-snug tracking-[0.02em] text-text-primary transition-colors group-hover:text-accent-orange-bright">
+                  {title}
+                </h2>
+                <p class="mt-3 flex-1 text-sm leading-relaxed text-text-secondary">{summary}</p>
+
+                <dl class="mt-5 grid grid-cols-1 gap-2 border-t border-border-subtle pt-4 text-[0.72rem] sm:grid-cols-2">
+                  <div class="flex gap-2">
+                    <dt class="shrink-0 font-bold tracking-[0.1em] text-text-muted uppercase">District</dt>
+                    <dd class="min-w-0 text-text-secondary">{district}</dd>
+                  </div>
+                  <div class="flex gap-2">
+                    <dt class="shrink-0 font-bold tracking-[0.1em] text-text-muted uppercase">Filed</dt>
+                    <dd class="min-w-0 font-mono text-text-secondary">{date}</dd>
+                  </div>
+                  <div class="flex gap-2 sm:col-span-2">
+                    <dt class="shrink-0 font-bold tracking-[0.1em] text-text-muted uppercase">Lead</dt>
+                    <dd class="min-w-0 text-text-secondary">{leadOfficer}</dd>
+                  </div>
+                </dl>
+
+                <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle pt-4">
+                  <p class="flex flex-wrap gap-3 text-[0.66rem] font-bold tracking-[0.1em] text-text-muted uppercase">
+                    <span>{characters} citizens</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{skills} skills</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{thoughts} thoughts</span>
+                  </p>
+                  <span class="inline-flex items-center gap-2 text-[0.66rem] font-bold tracking-[0.14em] text-accent-orange uppercase">
+                    Open file <span aria-hidden="true" class="transition-transform group-hover:translate-x-1">→</span>
+                  </span>
+                </div>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    )}
+  </div>
+</Layout>

@@ -1,0 +1,271 @@
+---
+// src/pages/cases/[slug].astro
+import Layout from '../../layouts/Layout.astro';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { characterById, skillById, thoughtById } from '../../lib/archive';
+import type { Character, Skill, Thought } from '../../types/disco';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('cases');
+  const sorted = [...entries].sort((a, b) => a.data.caseCode.localeCompare(b.data.caseCode));
+
+  return sorted.map((entry, index) => ({
+    params: { slug: entry.id },
+    props: {
+      entry,
+      prev: sorted[index - 1] ?? null,
+      next: sorted[index + 1] ?? null,
+    },
+  }));
+}
+
+interface Props {
+  entry: CollectionEntry<'cases'>;
+  prev: CollectionEntry<'cases'> | null;
+  next: CollectionEntry<'cases'> | null;
+}
+
+const { entry, prev, next } = Astro.props;
+const { Content } = await render(entry);
+const { caseCode, title, district, status, leadOfficer, summary, date, characterIds, skillIds, thoughtIds } = entry.data;
+
+const characters = characterIds
+  .map((id) => characterById.get(id))
+  .filter((value): value is Character => Boolean(value));
+const skills = skillIds
+  .map((id) => skillById.get(id))
+  .filter((value): value is Skill => Boolean(value));
+const thoughts = thoughtIds
+  .map((id) => thoughtById.get(id))
+  .filter((value): value is Thought => Boolean(value));
+
+const statusStyles: Record<string, string> = {
+  OPEN: 'border-emerald-400/50 bg-emerald-400/10 text-emerald-300',
+  ACTIVE: 'border-accent-orange/60 bg-accent-orange/10 text-accent-orange-bright',
+  CLASSIFIED: 'border-red-400/50 bg-red-400/10 text-red-300',
+  RESOLVED: 'border-sky-400/50 bg-sky-400/10 text-sky-300',
+};
+---
+
+<Layout title={`${title} — Disco Elysium Case Ledger`} description={summary} activeTab="cases">
+  <section class="relative overflow-hidden border-b border-border-main bg-[radial-gradient(circle_at_50%_10%,#222830_0%,#15181b_80%)]">
+    <div class="mx-auto w-full max-w-6xl px-5 pt-8 pb-10 sm:px-6 sm:pt-10">
+      <nav aria-label="Breadcrumb" class="text-[0.68rem] font-bold tracking-[0.14em] uppercase">
+        <a href="/cases" class="text-text-muted transition-colors hover:text-accent-orange-bright">← Case Ledger</a>
+        <span class="px-2 text-text-muted" aria-hidden="true">/</span>
+        <span class="font-mono text-text-secondary">{caseCode}</span>
+      </nav>
+
+      <div class="mt-6 flex flex-wrap items-center gap-3">
+        <span class={`border px-2.5 py-1 text-[0.62rem] font-bold tracking-[0.14em] uppercase ${statusStyles[status] ?? 'border-border-main text-text-secondary'}`}>
+          {status}
+        </span>
+        <span class="font-mono text-[0.68rem] tracking-[0.12em] text-text-muted">{district}</span>
+      </div>
+
+      <h1 class="mt-4 max-w-4xl text-[clamp(1.9rem,4.2vw,3rem)] font-bold leading-tight tracking-[0.02em] text-text-primary">
+        {title}
+      </h1>
+      <p class="mt-4 max-w-3xl font-serif text-base italic leading-relaxed text-text-secondary sm:text-lg">
+        {summary}
+      </p>
+
+      <dl class="mt-8 grid grid-cols-1 gap-px overflow-hidden border border-border-main bg-border-main sm:grid-cols-2 lg:grid-cols-4">
+        <div class="min-w-0 bg-bg-surface px-4 py-3">
+          <dt class="text-[0.62rem] font-bold tracking-[0.14em] text-text-muted uppercase">Case code</dt>
+          <dd class="mt-1 font-mono text-sm text-text-primary">{caseCode}</dd>
+        </div>
+        <div class="min-w-0 bg-bg-surface px-4 py-3">
+          <dt class="text-[0.62rem] font-bold tracking-[0.14em] text-text-muted uppercase">Filed</dt>
+          <dd class="mt-1 font-mono text-sm text-text-primary">{date}</dd>
+        </div>
+        <div class="min-w-0 bg-bg-surface px-4 py-3">
+          <dt class="text-[0.62rem] font-bold tracking-[0.14em] text-text-muted uppercase">District</dt>
+          <dd class="mt-1 text-sm text-text-primary">{district}</dd>
+        </div>
+        <div class="min-w-0 bg-bg-surface px-4 py-3 sm:col-span-2 lg:col-span-1">
+          <dt class="text-[0.62rem] font-bold tracking-[0.14em] text-text-muted uppercase">Lead officer</dt>
+          <dd class="mt-1 text-sm text-text-primary">{leadOfficer}</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <div class="mx-auto grid w-full max-w-6xl grid-cols-1 gap-8 px-5 py-12 sm:px-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+    <article class="min-w-0 border border-border-main bg-bg-surface p-6 sm:p-8">
+      <p class="mb-6 border-b border-border-subtle pb-4 text-[0.66rem] font-bold tracking-[0.2em] text-accent-orange uppercase">
+        RCM field report — transcript
+      </p>
+      <div class="case-prose">
+        <Content />
+      </div>
+    </article>
+
+    <aside class="min-w-0 space-y-6" aria-label="Case cross-references">
+      <section class="border border-border-main bg-bg-surface">
+        <h2 class="border-b border-border-subtle px-4 py-3 text-[0.68rem] font-bold tracking-[0.16em] text-text-primary uppercase">
+          Citizens on file <span class="text-text-muted">({characters.length})</span>
+        </h2>
+        {characters.length === 0 ? (
+          <p class="px-4 py-5 text-xs text-text-muted">No citizens linked to this case.</p>
+        ) : (
+          <ul class="divide-y divide-border-subtle">
+            {characters.map((character) => (
+              <li>
+                <a href="/characters" class="group flex min-w-0 items-baseline justify-between gap-3 px-4 py-3 transition-colors hover:bg-bg-elevated">
+                  <span class="min-w-0">
+                    <span class="block truncate text-sm font-semibold text-text-primary group-hover:text-accent-orange-bright">{character.name}</span>
+                    <span class="mt-0.5 block truncate text-[0.7rem] text-text-muted">{character.role}</span>
+                  </span>
+                  <span class="shrink-0 text-accent-orange opacity-0 transition-opacity group-hover:opacity-100" aria-hidden="true">→</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section class="border border-border-main bg-bg-surface">
+        <h2 class="border-b border-border-subtle px-4 py-3 text-[0.68rem] font-bold tracking-[0.16em] text-text-primary uppercase">
+          Skills involved <span class="text-text-muted">({skills.length})</span>
+        </h2>
+        {skills.length === 0 ? (
+          <p class="px-4 py-5 text-xs text-text-muted">No skills linked to this case.</p>
+        ) : (
+          <ul class="divide-y divide-border-subtle">
+            {skills.map((skill) => (
+              <li>
+                <a href="/skills" class="group flex min-w-0 items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-bg-elevated">
+                  <span class="min-w-0">
+                    <span class="block truncate text-sm font-semibold text-text-primary group-hover:text-accent-orange-bright">{skill.name}</span>
+                    <span class="mt-0.5 block text-[0.7rem] font-bold tracking-[0.1em] uppercase" style={`color: ${skill.color}`}>{skill.attribute}</span>
+                  </span>
+                  <span class="shrink-0 text-accent-orange opacity-0 transition-opacity group-hover:opacity-100" aria-hidden="true">→</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section class="border border-border-main bg-bg-surface">
+        <h2 class="border-b border-border-subtle px-4 py-3 text-[0.68rem] font-bold tracking-[0.16em] text-text-primary uppercase">
+          Thoughts recorded <span class="text-text-muted">({thoughts.length})</span>
+        </h2>
+        {thoughts.length === 0 ? (
+          <p class="px-4 py-5 text-xs text-text-muted">No thoughts linked to this case.</p>
+        ) : (
+          <ul class="divide-y divide-border-subtle">
+            {thoughts.map((thought) => (
+              <li>
+                <a href="/thoughts" class="group flex min-w-0 items-baseline justify-between gap-3 px-4 py-3 transition-colors hover:bg-bg-elevated">
+                  <span class="min-w-0">
+                    <span class="block truncate text-sm font-semibold text-text-primary group-hover:text-accent-orange-bright">{thought.name}</span>
+                    <span class="mt-0.5 block truncate text-[0.7rem] text-text-muted">{thought.category}</span>
+                  </span>
+                  <span class="shrink-0 text-accent-orange opacity-0 transition-opacity group-hover:opacity-100" aria-hidden="true">→</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </aside>
+  </div>
+
+  <nav class="mx-auto flex w-full max-w-6xl flex-col gap-3 px-5 pb-14 sm:flex-row sm:justify-between sm:px-6" aria-label="Case navigation">
+    {prev ? (
+      <a href={`/cases/${prev.id}`} class="group min-w-0 border border-border-main bg-bg-surface px-4 py-3 transition-colors hover:border-accent-orange/60">
+        <span class="block text-[0.62rem] font-bold tracking-[0.14em] text-text-muted uppercase">← Previous file</span>
+        <span class="mt-1 block truncate text-sm font-semibold text-text-primary group-hover:text-accent-orange-bright">{prev.data.title}</span>
+      </a>
+    ) : (
+      <span aria-hidden="true"></span>
+    )}
+    {next ? (
+      <a href={`/cases/${next.id}`} class="group min-w-0 border border-border-main bg-bg-surface px-4 py-3 text-right transition-colors hover:border-accent-orange/60">
+        <span class="block text-[0.62rem] font-bold tracking-[0.14em] text-text-muted uppercase">Next file →</span>
+        <span class="mt-1 block truncate text-sm font-semibold text-text-primary group-hover:text-accent-orange-bright">{next.data.title}</span>
+      </a>
+    ) : (
+      <span aria-hidden="true"></span>
+    )}
+  </nav>
+</Layout>
+
+<style>
+  .case-prose {
+    color: var(--color-text-secondary);
+    font-size: 0.95rem;
+    line-height: 1.8;
+  }
+
+  .case-prose :global(p),
+  .case-prose :global(ul),
+  .case-prose :global(blockquote) {
+    margin-top: 1.25rem;
+  }
+
+  .case-prose :global(h2) {
+    color: var(--color-text-primary);
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--color-border-subtle);
+    margin-top: 2rem;
+  }
+
+  .case-prose :global(h3) {
+    color: var(--color-text-primary);
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    margin-top: 1.5rem;
+  }
+
+  .case-prose :global(strong) {
+    color: var(--color-text-primary);
+  }
+
+  .case-prose :global(em) {
+    font-family: var(--font-serif);
+  }
+
+  .case-prose :global(ul) {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 0.65rem;
+  }
+
+  .case-prose :global(li) {
+    position: relative;
+    padding-left: 1.2rem;
+  }
+
+  .case-prose :global(li)::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.7em;
+    width: 6px;
+    height: 6px;
+    background: var(--color-accent-orange);
+  }
+
+  .case-prose :global(blockquote) {
+    border-left: 3px solid var(--color-accent-orange);
+    padding-left: 1rem;
+    font-family: var(--font-serif);
+    font-style: italic;
+    color: var(--color-text-primary);
+  }
+
+  .case-prose :global(a) {
+    color: var(--color-accent-orange-bright);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+</style>

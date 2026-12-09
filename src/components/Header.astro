@@ -8,6 +8,7 @@ const { activeTab = 'archive' } = Astro.props;
 
 const navLinks = [
   { name: 'Archive', href: '/' },
+  { name: 'Cases', href: '/cases' },
   { name: 'Characters', href: '/characters' },
   { name: 'Skills', href: '/skills' },
   { name: 'Thoughts', href: '/thoughts' },
@@ -161,7 +162,9 @@ const navLinks = [
   .nav-list {
     display: flex;
     align-items: center;
-    gap: 1.75rem;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 0.65rem 1.5rem;
     list-style: none;
     margin: 0;
     padding: 0;
