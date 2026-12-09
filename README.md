@@ -94,4 +94,4 @@ The archive is driven by three typed JSON datasets:
 
 ## Credits
 
-Disco Elysium and all related characters, dialogue, skills, and lore are the intellectual property of **ZA/UM**. This site is a non-commercial fan and educational project and is not affiliated with or endorsed by ZA/UM.
+Disco Elysium and all related characters, dialogue, skills, and lore are the intellectual property of **ZA/UM**. The hero artwork in `public/images/revachol-hero.webp` is ZA/UM concept art, used here under the same non-commercial, educational fan-project terms. This site is not affiliated with or endorsed by ZA/UM.
