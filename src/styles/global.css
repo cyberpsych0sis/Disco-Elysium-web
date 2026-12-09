@@ -1,0 +1,74 @@
+@import "tailwindcss";
+
+@theme {
+  /* Atmospheric Disco Elysium Slate & Martinaise Weathered Palette */
+  --color-bg-primary: #15181b;
+  --color-bg-surface: #1c2025;
+  --color-bg-elevated: #242930;
+  --color-bg-inset: #111417;
+  --color-border-main: #2e353e;
+  --color-border-subtle: #242930;
+
+  /* Kim Kitsuragi Aerostatic Jacket Burnt Orange & Ochre */
+  --color-accent-orange: #d96b27;
+  --color-accent-orange-bright: #eb7a34;
+  --color-accent-orange-muted: #9c4d1d;
+  --color-accent-amber: #c4823f;
+  --color-accent-red: #a83b38;
+
+  /* Attribute Colors */
+  --color-attr-intellect: #5b8296;
+  --color-attr-psyche: #b96791;
+  --color-attr-physique: #e65c55;
+  --color-attr-motorics: #d6b84a;
+
+  /* Typography & Ink tones */
+  --color-text-primary: #f2ede4;
+  --color-text-secondary: #a0abb5;
+  --color-text-muted: #6b7782;
+
+  /* Fonts */
+  --font-sans: "Space Grotesk", system-ui, -apple-system, sans-serif;
+  --font-serif: "Libre Baskerville", Georgia, serif;
+}
+
+/* Legacy aliases used by the page-level <style> blocks.
+   Tailwind v4 emits the @theme tokens with the `--color-` prefix, so these
+   map the shorter historical names onto the design system. */
+:root {
+  --bg-primary: var(--color-bg-primary);
+  --bg-surface: var(--color-bg-surface);
+  --bg-elevated: var(--color-bg-elevated);
+  --border-color: var(--color-border-main);
+  --border-subtle: var(--color-border-subtle);
+  --accent-orange: var(--color-accent-orange);
+  --accent-orange-bright: var(--color-accent-orange-bright);
+  --accent-orange-muted: var(--color-accent-orange-muted);
+  --accent-amber: var(--color-accent-amber);
+  --text-primary: var(--color-text-primary);
+  --text-secondary: var(--color-text-secondary);
+  --text-muted: var(--color-text-muted);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--color-bg-primary);
+    color: var(--color-text-primary);
+    font-family: var(--font-sans);
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--color-bg-primary);
+    color: var(--color-text-primary);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background-color: var(--color-accent-orange);
+    color: var(--color-text-primary);
+  }
+}
