@@ -21,6 +21,7 @@ This is a non-commercial fan project created for educational purposes.
 | `/cases` | Case ledger listing every investigation |
 | `/cases/[slug]` | Dynamic case file with linked citizens, skills, and thoughts |
 | `/characters` | Searchable citizens dossier with category filters |
+| `/characters/[id]` | Dynamic citizen dossier with linked skills, thoughts, and cases |
 | `/skills` | Skills grouped by attribute, with detail dialogs |
 | `/thoughts` | Searchable Thought Cabinet |
 

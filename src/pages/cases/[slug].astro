@@ -112,7 +112,7 @@ const statusStyles: Record<string, string> = {
           <ul class="divide-y divide-border-subtle">
             {characters.map((character) => (
               <li>
-                <a href="/characters" class="group flex min-w-0 items-baseline justify-between gap-3 px-4 py-3 transition-colors hover:bg-bg-elevated">
+                <a href={`/characters/${character.id}`} class="group flex min-w-0 items-baseline justify-between gap-3 px-4 py-3 transition-colors hover:bg-bg-elevated">
                   <span class="min-w-0">
                     <span class="block truncate text-sm font-semibold text-text-primary group-hover:text-accent-orange-bright">{character.name}</span>
                     <span class="mt-0.5 block truncate text-[0.7rem] text-text-muted">{character.role}</span>
