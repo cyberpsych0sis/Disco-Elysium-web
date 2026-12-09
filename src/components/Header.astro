@@ -62,7 +62,13 @@ const navLinks = [
       </a>
     </div>
 
-    <nav class="nav" aria-label="Primary Navigation">
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation">
+      <span class="nav-toggle-bar" aria-hidden="true"></span>
+      <span class="nav-toggle-bar" aria-hidden="true"></span>
+      <span class="nav-toggle-bar" aria-hidden="true"></span>
+    </button>
+
+    <nav id="primary-nav" class="nav" aria-label="Primary Navigation">
       <ul class="nav-list">
         {navLinks.map((link) => (
           <li>
@@ -78,6 +84,33 @@ const navLinks = [
     </nav>
   </div>
 </header>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('.nav-toggle');
+  const nav = document.getElementById('primary-nav');
+
+  if (toggle && nav) {
+    const setOpen = (open: boolean) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      nav.classList.toggle('is-open', open);
+    };
+
+    toggle.addEventListener('click', () => {
+      setOpen(toggle.getAttribute('aria-expanded') !== 'true');
+    });
+
+    nav.addEventListener('click', (event) => {
+      if ((event.target as HTMLElement).closest('a')) setOpen(false);
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+  }
+</script>
 
 <style>
   .header {
@@ -189,21 +222,87 @@ const navLinks = [
     border-color: #d96b27;
   }
 
-  @media (max-width: 680px) {
+  .nav-toggle {
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    width: 44px;
+    height: 44px;
+    padding: 0 10px;
+    background: transparent;
+    border: 1px solid #2e353e;
+    border-radius: 2px;
+    cursor: pointer;
+  }
+
+  .nav-toggle-bar {
+    display: block;
+    width: 100%;
+    height: 2px;
+    background: #eb7a34;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+  }
+
+  .nav-toggle[aria-expanded='true'] .nav-toggle-bar:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+  }
+
+  .nav-toggle[aria-expanded='true'] .nav-toggle-bar:nth-child(2) {
+    opacity: 0;
+  }
+
+  .nav-toggle[aria-expanded='true'] .nav-toggle-bar:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+
+  @media (max-width: 900px) {
     .header-container {
-      flex-direction: column;
-      align-items: flex-start;
+      flex-wrap: wrap;
+      align-items: center;
       gap: 0.75rem;
       padding: 0.75rem 1rem;
     }
 
+    .nav-toggle {
+      display: flex;
+      margin-left: auto;
+    }
+
+    .nav {
+      display: none;
+      width: 100%;
+    }
+
+    .nav.is-open {
+      display: block;
+    }
+
     .nav-list {
-      gap: 1rem;
-      font-size: 0.78rem;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0;
+    }
+
+    .nav-link {
+      display: block;
+      padding: 0.7rem 0.65rem;
+      border-bottom: 1px solid #232a31;
+      border-left: 2px solid transparent;
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+      border-bottom-color: #232a31;
+      border-left-color: #d96b27;
     }
 
     .brand-title {
       font-size: 1.05rem;
+    }
+
+    .brand-sub {
+      font-size: 0.62rem;
     }
   }
 </style>

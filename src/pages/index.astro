@@ -5,56 +5,127 @@ import { getCollection } from 'astro:content';
 import charactersData from '../data/characters.json';
 import skillsData from '../data/skills.json';
 import thoughtsData from '../data/thoughts.json';
-import type { Character, Skill, Thought } from '../types/disco';
+import type { Attribute, Character, Skill, Thought } from '../types/disco';
 
 const characters = charactersData as Character[];
 const skills = skillsData as Skill[];
 const thoughts = thoughtsData as Thought[];
-const attributeCount = new Set(skills.map((skill) => skill.attribute)).size;
 const caseCount = (await getCollection('cases')).length;
+
+const attributeColors: Record<Attribute, string> = {
+  Intellect: '#5b8296',
+  Psyche: '#b96791',
+  Physique: '#e65c55',
+  Motorics: '#d6b84a',
+};
+
+const attributes = (Object.keys(attributeColors) as Attribute[]).map((name) => ({
+  name,
+  color: attributeColors[name],
+  count: skills.filter((skill) => skill.attribute === name).length,
+}));
+
+const voiceSkill = skills.find((skill) => skill.id === 'inland-empire') ?? skills[0];
 ---
 
 <Layout title="Disco Elysium — Revachol Public Archive" activeTab="archive">
-  <!-- Hero Section -->
-  <section class="hero">
-    <div class="hero-overlay"></div>
-    <div class="hero-container">
-      <div class="hero-meta">
-        <span class="precinct-tag">RCM PRECINCT 41 • CITIZEN DOSSIER</span>
-        <span class="district-tag">DISTRICT: MARTINAISE WEST</span>
+  <!-- Hero -->
+  <section class="relative overflow-hidden border-b border-border-main">
+    <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_78%_18%,#2a313a_0%,#171a1d_58%,#111417_100%)]" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute inset-0 opacity-20 [background-image:repeating-linear-gradient(0deg,rgba(255,255,255,0.05)_0,rgba(255,255,255,0.05)_1px,transparent_1px,transparent_4px)]" aria-hidden="true"></div>
+
+    <div class="relative mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-12 px-5 pt-12 pb-14 sm:px-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-10 lg:pt-20 lg:pb-24">
+      <div class="min-w-0">
+        <h1 class="text-[clamp(3rem,8vw,5.6rem)] font-bold uppercase leading-[0.88] tracking-[-0.03em] text-text-primary">
+          <span class="block">Disco</span>
+          <span class="block text-accent-orange">Elysium</span>
+        </h1>
+        <p class="mt-5 font-serif text-[clamp(1.15rem,2.4vw,1.5rem)] italic text-text-secondary">
+          Revachol Public Archive
+        </p>
+        <p class="mt-5 max-w-[60ch] text-[0.95rem] leading-relaxed text-text-secondary">
+          A field archive of the citizens, neural skills, ideological thoughts, and open cases of Martinaise — assembled by the Revachol Citizens Militia, 41st Precinct.
+        </p>
+
+        <div class="mt-8 flex flex-wrap items-center gap-3">
+          <a href="/characters" class="group inline-flex items-center gap-2 border border-accent-orange bg-accent-orange px-5 py-3 text-[0.72rem] font-bold tracking-[0.14em] text-[#15181b] uppercase transition-colors hover:bg-accent-orange-bright focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-orange-bright">
+            Open the dossier
+            <span aria-hidden="true" class="transition-transform group-hover:translate-x-1">→</span>
+          </a>
+          <a href="/cases" class="inline-flex items-center border border-border-main px-5 py-3 text-[0.72rem] font-bold tracking-[0.14em] text-text-secondary uppercase transition-colors hover:border-accent-orange/60 hover:text-text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-orange-bright">
+            Enter the case ledger
+          </a>
+        </div>
       </div>
 
-      <h1 class="hero-title">
-        REVACHOL PUBLIC ARCHIVE
-      </h1>
+      <div class="relative mx-auto w-full max-w-[460px]">
+        <div class="relative aspect-[5/4]">
+          <figure class="portrait-card absolute left-0 top-[10%] w-[46%] -rotate-3 border border-border-main bg-bg-surface p-1.5 shadow-[0_18px_40px_rgba(0,0,0,0.5)]">
+            <img src="/characters/klaasje-amador.webp" alt="" width="320" height="400" loading="eager" decoding="async" class="aspect-[4/5] w-full object-cover [filter:saturate(0.85)_contrast(1.05)]" />
+          </figure>
+          <figure class="portrait-card absolute right-0 top-0 w-[50%] rotate-2 border border-border-main bg-bg-surface p-1.5 shadow-[0_18px_40px_rgba(0,0,0,0.55)]">
+            <img src="/characters/harry-du-bois.webp" alt="" width="320" height="400" loading="eager" decoding="async" class="aspect-[4/5] w-full object-cover [filter:saturate(0.9)_contrast(1.05)]" />
+          </figure>
+          <figure class="portrait-card absolute bottom-0 left-[27%] w-[48%] rotate-1 border border-border-main bg-bg-surface p-1.5 shadow-[0_18px_40px_rgba(0,0,0,0.5)]">
+            <img src="/characters/kim-kitsuragi.webp" alt="" width="320" height="400" loading="eager" decoding="async" class="aspect-[4/5] w-full object-cover [filter:saturate(0.9)_contrast(1.05)]" />
+          </figure>
+        </div>
+        <p class="mt-3 flex items-center justify-between gap-3 border-t border-border-main pt-2 font-mono text-[0.6rem] tracking-[0.14em] text-text-muted uppercase">
+          <span>RCM 41 // Citizens on file</span>
+          <span>{String(characters.length).padStart(2, '0')} records</span>
+        </p>
+      </div>
+    </div>
+  </section>
 
-      <p class="hero-subtitle">
-        An analog repository of psychological skills, ideological thoughts, case dialogues, and citizens documented across the Insulindian isola.
+  <!-- Attribute rail -->
+  <section aria-label="Governing attributes" class="border-b border-border-main bg-bg-primary">
+    <div class="mx-auto grid w-full max-w-6xl grid-cols-2 lg:grid-cols-4">
+      {attributes.map((attribute, index) => (
+        <a
+          href="/skills"
+          class={`group flex items-center justify-between gap-3 border-border-main px-5 py-5 transition-colors hover:bg-bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-orange-bright ${index < 2 ? 'border-b lg:border-b-0' : ''} ${index < 3 ? 'border-r' : ''}`}
+        >
+          <span class="flex min-w-0 items-center gap-2.5">
+            <span aria-hidden="true" class="h-2 w-2 shrink-0" style={`background: ${attribute.color}`}></span>
+            <span class="truncate text-[0.68rem] font-bold tracking-[0.16em] text-text-secondary uppercase transition-colors group-hover:text-text-primary">{attribute.name}</span>
+          </span>
+          <span class="font-mono text-[0.68rem] text-text-muted">{String(attribute.count).padStart(2, '0')}</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- Archive counts -->
+  <div class="border-b border-border-main bg-bg-inset/40">
+    <p class="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-5 gap-y-2 px-5 py-3 font-mono text-[0.64rem] tracking-[0.1em] text-text-muted uppercase sm:px-6">
+      <a href="/characters" class="transition-colors hover:text-text-primary">{characters.length} citizens</a>
+      <span aria-hidden="true">/</span>
+      <a href="/skills" class="transition-colors hover:text-text-primary">{skills.length} skills</a>
+      <span aria-hidden="true">/</span>
+      <a href="/thoughts" class="transition-colors hover:text-text-primary">{thoughts.length} thoughts</a>
+      <span aria-hidden="true">/</span>
+      <a href="/cases" class="transition-colors hover:text-text-primary">{caseCount} case files</a>
+    </p>
+  </div>
+
+  <!-- Inner voice -->
+  <section aria-label="Neural voice excerpt" class="border-b border-border-main bg-bg-surface">
+    <div class="mx-auto flex w-full max-w-6xl flex-col gap-5 px-5 py-10 sm:px-6 md:flex-row md:items-center md:gap-8 md:py-12">
+      <div class="flex shrink-0 items-center gap-3">
+        <span class="flex h-11 w-11 items-center justify-center border text-lg" style={`border-color: ${voiceSkill.color}; color: ${voiceSkill.color};`} aria-hidden="true">✦</span>
+        <span class="flex flex-col gap-0.5">
+          <span class="text-[0.68rem] font-bold tracking-[0.18em] uppercase" style={`color: ${voiceSkill.color};`}>{voiceSkill.name}</span>
+          <span class="font-mono text-[0.6rem] tracking-[0.12em] text-text-muted uppercase">Passive · {voiceSkill.attribute}</span>
+        </span>
+      </div>
+      <p class="min-w-0 flex-1 border-l-2 pl-4 font-serif text-[clamp(1rem,2vw,1.3rem)] italic leading-relaxed text-text-primary" style={`border-color: ${voiceSkill.color};`}>
+        “{voiceSkill.tagline}”
       </p>
-
-      <!-- Quick stat cards -->
-      <div class="hero-stats">
-        <a href="/characters" class="stat-card">
-          <span class="stat-number">{characters.length}</span>
-          <span class="stat-label">Citizens on File</span>
-        </a>
-        <a href="/skills" class="stat-card">
-          <span class="stat-number">{skills.length}</span>
-          <span class="stat-label">Neural Skills</span>
-        </a>
-        <a href="/skills" class="stat-card">
-          <span class="stat-number">{attributeCount}</span>
-          <span class="stat-label">Governing Attributes</span>
-        </a>
-        <a href="/thoughts" class="stat-card">
-          <span class="stat-number">{thoughts.length}</span>
-          <span class="stat-label">Thought Cabinet</span>
-        </a>
-        <a href="/cases" class="stat-card">
-          <span class="stat-number">{caseCount}</span>
-          <span class="stat-label">Case Files</span>
-        </a>
-      </div>
+      <a href="/thoughts" class="inline-flex shrink-0 items-center gap-2 border border-border-main px-4 py-2.5 text-[0.68rem] font-bold tracking-[0.14em] text-text-secondary uppercase transition-colors hover:border-accent-orange/60 hover:text-text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-orange-bright">
+        Thought Cabinet
+        <span aria-hidden="true">→</span>
+      </a>
     </div>
   </section>
 
@@ -116,124 +187,45 @@ const caseCount = (await getCollection('cases')).length;
 </Layout>
 
 <style>
-  .hero {
-    position: relative;
-    padding: 5rem 1.5rem 4rem;
-    background: radial-gradient(circle at 50% 15%, #242a32 0%, #171a1d 75%);
-    border-bottom: 1px solid var(--border-color);
-    overflow: hidden;
+  /* Portrait stack in the hero */
+  .portrait-card {
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
   }
 
-  .hero-overlay {
-    position: absolute;
-    inset: 0;
-    background: repeating-linear-gradient(
-      0deg,
-      rgba(255, 255, 255, 0.012),
-      rgba(255, 255, 255, 0.012) 1px,
-      transparent 1px,
-      transparent 3px
-    );
-    pointer-events: none;
-  }
-
-  .hero-container {
-    max-width: 1100px;
-    margin: 0 auto;
-    position: relative;
+  .portrait-card:nth-child(1) {
     z-index: 1;
-    text-align: center;
   }
 
-  .hero-meta {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.75rem;
-    flex-wrap: wrap;
-    justify-content: center;
-    margin-bottom: 1.5rem;
+  .portrait-card:nth-child(2) {
+    z-index: 3;
   }
 
-  .precinct-tag {
-    background: rgba(217, 107, 39, 0.12);
-    border: 1px solid var(--accent-orange);
-    color: var(--accent-orange-bright);
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.15em;
-    padding: 0.3rem 0.75rem;
-    border-radius: 2px;
+  .portrait-card:nth-child(3) {
+    z-index: 2;
   }
 
-  .district-tag {
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid #333c46;
-    color: var(--text-secondary);
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.12em;
-    padding: 0.3rem 0.75rem;
-    border-radius: 2px;
+  .portrait-card img {
+    display: block;
+    transition: filter 0.35s ease;
   }
 
-  .hero-title {
-    font-size: clamp(2.2rem, 5vw, 3.8rem);
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    color: var(--text-primary);
-    margin: 0 0 1.25rem;
-    line-height: 1.1;
-    text-transform: uppercase;
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .portrait-card:hover {
+      transform: translateY(-6px);
+      rotate: 0deg;
+      box-shadow: 0 26px 60px rgba(0, 0, 0, 0.62);
+    }
+
+    .portrait-card:hover img {
+      filter: saturate(1) contrast(1.08);
+    }
   }
 
-  .hero-subtitle {
-    font-family: 'Libre Baskerville', Georgia, serif;
-    font-size: clamp(1rem, 2vw, 1.2rem);
-    color: var(--text-secondary);
-    max-width: 720px;
-    margin: 0 auto 3rem;
-    line-height: 1.7;
-    font-style: italic;
-  }
-
-  .hero-stats {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 1.25rem;
-    max-width: 900px;
-    margin: 0 auto;
-  }
-
-  .stat-card {
-    background: var(--bg-surface);
-    border: 1px solid var(--border-color);
-    padding: 1.25rem 1rem;
-    border-radius: 2px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.35rem;
-    text-decoration: none;
-    transition: transform 0.2s ease, border-color 0.2s ease;
-  }
-
-  .stat-card:hover {
-    transform: translateY(-2px);
-    border-color: var(--accent-orange);
-  }
-
-  .stat-number {
-    font-size: 1.8rem;
-    font-weight: 700;
-    color: var(--accent-orange-bright);
-    letter-spacing: 0.05em;
-  }
-
-  .stat-label {
-    font-size: 0.8rem;
-    color: var(--text-secondary);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+  @media (prefers-reduced-motion: reduce) {
+    .portrait-card,
+    .portrait-card img {
+      transition: none;
+    }
   }
 
   /* Tactile Police Case Docket */

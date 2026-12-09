@@ -24,3 +24,6 @@ pnpm-debug.log*
 .idea/
 # editor settings
 .vscode/
+
+# design review artifacts
+.impeccable/
