@@ -1,11 +1,428 @@
 ---
-import Welcome from '../components/Welcome.astro';
+// src/pages/index.astro
 import Layout from '../layouts/Layout.astro';
+import charactersData from '../data/characters.json';
+import skillsData from '../data/skills.json';
+import thoughtsData from '../data/thoughts.json';
+import type { Character, Skill, Thought } from '../types/disco';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+const characters = charactersData as Character[];
+const skills = skillsData as Skill[];
+const thoughts = thoughtsData as Thought[];
+const attributeCount = new Set(skills.map((skill) => skill.attribute)).size;
 ---
 
-<Layout>
-	<Welcome />
+<Layout title="Disco Elysium — Revachol Public Archive" activeTab="archive">
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-overlay"></div>
+    <div class="hero-container">
+      <div class="hero-meta">
+        <span class="precinct-tag">RCM PRECINCT 41 • CITIZEN DOSSIER</span>
+        <span class="district-tag">DISTRICT: MARTINAISE WEST</span>
+      </div>
+
+      <h1 class="hero-title">
+        REVACHOL PUBLIC ARCHIVE
+      </h1>
+
+      <p class="hero-subtitle">
+        An analog repository of psychological skills, ideological thoughts, case dialogues, and citizens documented across the Insulindian isola.
+      </p>
+
+      <!-- Quick stat cards -->
+      <div class="hero-stats">
+        <a href="/characters" class="stat-card">
+          <span class="stat-number">{characters.length}</span>
+          <span class="stat-label">Citizens on File</span>
+        </a>
+        <a href="/skills" class="stat-card">
+          <span class="stat-number">{skills.length}</span>
+          <span class="stat-label">Neural Skills</span>
+        </a>
+        <a href="/skills" class="stat-card">
+          <span class="stat-number">{attributeCount}</span>
+          <span class="stat-label">Governing Attributes</span>
+        </a>
+        <a href="/thoughts" class="stat-card">
+          <span class="stat-number">{thoughts.length}</span>
+          <span class="stat-label">Thought Cabinet</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Police Case Ledger Docket (Tactile / Analog In-Universe Document) -->
+  <section class="docket-section">
+    <div class="docket-container">
+      <div class="case-file">
+        <!-- Docket Header Strip -->
+        <div class="case-header">
+          <div class="stamp-box">
+            <span class="stamp-text">RCM CASE RECORD</span>
+            <span class="stamp-id">#41-88-K</span>
+          </div>
+          <div class="case-meta-right">
+            <span class="docket-status">STATUS: OPEN INVESTIGATION</span>
+            <span class="docket-officers">OFFICERS ASSIGNED: DU BOIS / KITSURAGI</span>
+          </div>
+        </div>
+
+        <!-- Ledger Body -->
+        <div class="case-body">
+          <div class="tape-strip">
+            <span class="tape-indicator"></span>
+            <span class="tape-label">REVACHOL CITIZENS MILITIA — FIELD REPORT EXCERPT</span>
+          </div>
+
+          <p class="ledger-note">
+            <em>“The wind from the bay smells of heavy fuel oil, dead cordgrass, and wet asphalt. Whirling-in-Rags stands at the junction. Every resident of this district carries an ideology in their chest and a history they would rather forget.”</em>
+          </p>
+
+          <div class="docket-grid">
+            <div class="docket-cell">
+              <span class="cell-label">PRIMARY WITNESSES</span>
+              <p class="cell-val">Klaasje, Garte, Titus Hardie, Lena, Joyce Messier</p>
+            </div>
+            <div class="docket-cell">
+              <span class="cell-label">NEURAL SYMPTOMS</span>
+              <p class="cell-val">Severe amnesia, sensory hyper-acuity, internal voices arguing</p>
+            </div>
+          </div>
+
+          <!-- Direct Call to Action to view Citizens Directory -->
+          <div class="docket-actions">
+            <a href="/characters" class="btn-dossier">
+              <span>OPEN CITIZENS DOSSIER</span>
+              <span class="arrow">→</span>
+            </a>
+            <a href="/skills" class="btn-skills">
+              <span>EXAMINE 24 SKILLS</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 </Layout>
+
+<style>
+  .hero {
+    position: relative;
+    padding: 5rem 1.5rem 4rem;
+    background: radial-gradient(circle at 50% 15%, #242a32 0%, #171a1d 75%);
+    border-bottom: 1px solid var(--border-color);
+    overflow: hidden;
+  }
+
+  .hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.012),
+      rgba(255, 255, 255, 0.012) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+    pointer-events: none;
+  }
+
+  .hero-container {
+    max-width: 1100px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+    text-align: center;
+  }
+
+  .hero-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+  }
+
+  .precinct-tag {
+    background: rgba(217, 107, 39, 0.12);
+    border: 1px solid var(--accent-orange);
+    color: var(--accent-orange-bright);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    padding: 0.3rem 0.75rem;
+    border-radius: 2px;
+  }
+
+  .district-tag {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid #333c46;
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    padding: 0.3rem 0.75rem;
+    border-radius: 2px;
+  }
+
+  .hero-title {
+    font-size: clamp(2.2rem, 5vw, 3.8rem);
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--text-primary);
+    margin: 0 0 1.25rem;
+    line-height: 1.1;
+    text-transform: uppercase;
+  }
+
+  .hero-subtitle {
+    font-family: 'Libre Baskerville', Georgia, serif;
+    font-size: clamp(1rem, 2vw, 1.2rem);
+    color: var(--text-secondary);
+    max-width: 720px;
+    margin: 0 auto 3rem;
+    line-height: 1.7;
+    font-style: italic;
+  }
+
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1.25rem;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .stat-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    padding: 1.25rem 1rem;
+    border-radius: 2px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    text-decoration: none;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+  }
+
+  .stat-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent-orange);
+  }
+
+  .stat-number {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--accent-orange-bright);
+    letter-spacing: 0.05em;
+  }
+
+  .stat-label {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  /* Tactile Police Case Docket */
+  .docket-section {
+    padding: 3.5rem 1.5rem 4.5rem;
+    background: var(--bg-primary);
+  }
+
+  .docket-container {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .case-file {
+    background: #181c20;
+    border: 1px solid #2e353e;
+    border-radius: 2px;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    position: relative;
+  }
+
+  .case-header {
+    background: #121518;
+    border-bottom: 2px solid #2b333c;
+    padding: 1.25rem 1.75rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .stamp-box {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    border: 1.5px solid #d96b27;
+    padding: 0.35rem 0.75rem;
+    border-radius: 2px;
+  }
+
+  .stamp-text {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #eb7a34;
+    letter-spacing: 0.15em;
+  }
+
+  .stamp-id {
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: #f2ede4;
+    font-family: ui-monospace, monospace;
+    letter-spacing: 0.12em;
+  }
+
+  .case-meta-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.2rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+  }
+
+  .docket-status {
+    color: #4ade80;
+    font-weight: 700;
+  }
+
+  .docket-officers {
+    color: #8c97a2;
+    font-weight: 600;
+  }
+
+  .case-body {
+    padding: 2rem 1.75rem;
+  }
+
+  .tape-strip {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .tape-indicator {
+    width: 6px;
+    height: 6px;
+    background: #d96b27;
+    border-radius: 1px;
+  }
+
+  .tape-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    color: #eb7a34;
+    text-transform: uppercase;
+  }
+
+  .ledger-note {
+    font-family: 'Libre Baskerville', Georgia, serif;
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: #e5dfd5;
+    margin: 0 0 2rem;
+    border-left: 3px solid #d96b27;
+    padding-left: 1.25rem;
+  }
+
+  .docket-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    background: #13161a;
+    border: 1px solid #262e36;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 2rem;
+    border-radius: 2px;
+  }
+
+  @media (max-width: 640px) {
+    .docket-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .cell-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #7b8893;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 0.35rem;
+  }
+
+  .cell-val {
+    margin: 0;
+    font-size: 0.88rem;
+    color: #ede7dc;
+    line-height: 1.5;
+  }
+
+  .docket-actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .btn-dossier {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    background: #d96b27;
+    color: #f2ede4;
+    font-weight: 700;
+    font-size: 0.85rem;
+    letter-spacing: 0.14em;
+    text-decoration: none;
+    padding: 0.75rem 1.4rem;
+    border-radius: 2px;
+    transition: background-color 0.2s ease, transform 0.15s ease;
+  }
+
+  .btn-dossier:hover {
+    background: #eb7a34;
+    transform: translateX(2px);
+  }
+
+  .arrow {
+    font-size: 1rem;
+    transition: transform 0.2s ease;
+  }
+
+  .btn-dossier:hover .arrow {
+    transform: translateX(3px);
+  }
+
+  .btn-skills {
+    display: inline-flex;
+    align-items: center;
+    background: transparent;
+    border: 1px solid #3a4550;
+    color: #a0abb5;
+    font-weight: 600;
+    font-size: 0.85rem;
+    letter-spacing: 0.12em;
+    text-decoration: none;
+    padding: 0.75rem 1.25rem;
+    border-radius: 2px;
+    transition: color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .btn-skills:hover {
+    color: #f2ede4;
+    border-color: #d96b27;
+  }
+</style>

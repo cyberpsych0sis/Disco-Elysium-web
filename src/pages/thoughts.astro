@@ -1,0 +1,510 @@
+---
+// src/pages/thoughts.astro
+import Layout from '../layouts/Layout.astro';
+import thoughtsData from '../data/thoughts.json';
+import type { Thought, ThoughtCategory } from '../types/disco';
+
+const thoughts: Thought[] = thoughtsData as Thought[];
+const categories: ThoughtCategory[] = [...new Set(thoughts.map((thought) => thought.category))];
+---
+
+<Layout title="Thought Cabinet — Disco Elysium" activeTab="thoughts">
+  <header class="dossier-hero">
+    <div class="dossier-hero-container">
+      <div class="dossier-stamp">
+        <span class="stamp-badge">RCM THOUGHT CABINET</span>
+        <span class="file-num">INDEX // INTERNALIZATION-{thoughts.length}</span>
+      </div>
+      <h1 class="page-title">THOUGHT CABINET</h1>
+      <p class="page-desc">
+        Ideas that take root in the mind and refuse to leave. Each entry records the problem that planted it, what it offers while it grows, and what it leaves behind once internalized.
+      </p>
+
+      <div class="search-wrapper">
+        <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"></circle>
+          <path d="M15.5 15.5 21 21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
+        </svg>
+        <input
+          type="text"
+          id="thought-search"
+          class="search-input"
+          placeholder="Search by thought, category, problem, or effect (e.g. 'taxation', 'apocalypse', 'paperwork')..."
+          aria-label="Filter thoughts"
+        />
+        <span class="results-counter" id="results-count" aria-live="polite">{thoughts.length} Thoughts cataloged</span>
+      </div>
+
+      <nav class="filter-bar" aria-label="Thought Filters">
+        <button class="filter-chip active" data-filter="all" aria-pressed="true">ALL THOUGHTS ({thoughts.length})</button>
+        {categories.map((category) => {
+          const count = thoughts.filter((thought) => thought.category === category).length;
+          return (
+            <button class="filter-chip" data-filter={category} aria-pressed="false">
+              {category} ({count})
+            </button>
+          );
+        })}
+      </nav>
+    </div>
+  </header>
+
+  <div class="dossier-content thought-content">
+    <div class="thought-list" id="thoughts-list">
+      {thoughts.map((thought, index) => (
+        <article
+          class="thought-card"
+          data-category={thought.category}
+          data-search-text={`${thought.name} ${thought.category} ${thought.internalizationTime} ${thought.problem} ${thought.temporaryBonus} ${thought.solution} ${thought.permanentBonus} ${thought.flavorText}`.toLowerCase()}
+        >
+          <div class="record-spine" aria-hidden="true">
+            <span class="spine-index">TH-{String(index + 1).padStart(2, '0')}</span>
+            <span class="spine-time">{thought.internalizationTime}</span>
+            <span class="spine-label">INTERNALIZE</span>
+          </div>
+
+          <div class="thought-main">
+            <div class="thought-heading">
+              <span class="category-badge">{thought.category}</span>
+              <h2 class="thought-name">{thought.name}</h2>
+              <p class="flavor-text">{thought.flavorText}</p>
+            </div>
+
+            <div class="thought-grid">
+              <section class="thought-field field-problem">
+                <h3>THE PROBLEM</h3>
+                <p>{thought.problem}</p>
+              </section>
+              <section class="thought-field field-solution">
+                <h3>THE RESOLUTION</h3>
+                <p>{thought.solution}</p>
+              </section>
+              <section class="thought-field field-temp">
+                <h3>WHILE INCUBATING</h3>
+                <p>{thought.temporaryBonus}</p>
+              </section>
+              <section class="thought-field field-perm">
+                <h3>PERMANENT RECORD</h3>
+                <p>{thought.permanentBonus}</p>
+              </section>
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <div id="no-results" class="no-results" style="display: none;">
+      <span class="no-results-icon" aria-hidden="true">∅</span>
+      <h3>NO THOUGHT REGISTERED</h3>
+      <p>No entry in the cabinet matches the current query.</p>
+    </div>
+  </div>
+</Layout>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('.filter-chip');
+  const cards = document.querySelectorAll<HTMLElement>('.thought-card');
+  const searchInput = document.getElementById('thought-search') as HTMLInputElement | null;
+  const resultsCount = document.getElementById('results-count');
+  const noResults = document.getElementById('no-results');
+
+  let activeCategory = 'all';
+  let searchTerm = '';
+
+  function applyFilters() {
+    let visibleCount = 0;
+
+    cards.forEach((card) => {
+      const categoryMatch = activeCategory === 'all' || card.dataset.category === activeCategory;
+      const searchMatch = !searchTerm || (card.dataset.searchText || '').includes(searchTerm);
+      const visible = categoryMatch && searchMatch;
+
+      card.hidden = !visible;
+      if (visible) visibleCount++;
+    });
+
+    if (resultsCount) {
+      resultsCount.textContent = `${visibleCount} Thought${visibleCount === 1 ? '' : 's'} on record`;
+    }
+
+    if (noResults) {
+      noResults.style.display = visibleCount === 0 ? 'block' : 'none';
+    }
+  }
+
+  buttons.forEach((button) => {
+    button.addEventListener('click', () => {
+      buttons.forEach((other) => {
+        other.classList.remove('active');
+        other.setAttribute('aria-pressed', 'false');
+      });
+      button.classList.add('active');
+      button.setAttribute('aria-pressed', 'true');
+      activeCategory = button.dataset.filter || 'all';
+      applyFilters();
+    });
+  });
+
+  if (searchInput) {
+    searchInput.addEventListener('input', (event) => {
+      searchTerm = (event.target as HTMLInputElement).value.trim().toLowerCase();
+      applyFilters();
+    });
+  }
+</script>
+
+<style>
+  .dossier-hero {
+    position: relative;
+    background: radial-gradient(circle at 50% 10%, #222830 0%, #15181b 80%);
+    border-bottom: 1px solid var(--border-color);
+    padding: 3.5rem 1.5rem 2.5rem;
+    overflow: hidden;
+  }
+
+  .dossier-hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.012),
+      rgba(255, 255, 255, 0.012) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+    pointer-events: none;
+  }
+
+  .dossier-hero-container {
+    max-width: 1100px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+
+  .dossier-stamp {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    border: 1px solid var(--accent-orange);
+    padding: 0.3rem 0.7rem;
+    border-radius: 2px;
+    margin-bottom: 1rem;
+  }
+
+  .stamp-badge {
+    font-size: 0.7rem;
+    font-weight: 800;
+    color: var(--accent-orange-bright);
+    letter-spacing: 0.15em;
+  }
+
+  .file-num {
+    font-size: 0.7rem;
+    font-family: ui-monospace, monospace;
+    color: var(--text-secondary);
+    letter-spacing: 0.1em;
+  }
+
+  .page-title {
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--text-primary);
+    margin: 0 0 0.75rem;
+    text-transform: uppercase;
+  }
+
+  .page-desc {
+    font-family: 'Libre Baskerville', Georgia, serif;
+    font-size: 1.05rem;
+    color: var(--text-secondary);
+    max-width: 70ch;
+    line-height: 1.6;
+    margin: 0 0 1.75rem;
+    font-style: italic;
+  }
+
+  .search-wrapper {
+    position: relative;
+    max-width: 650px;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 1rem;
+    width: 1rem;
+    height: 1rem;
+    color: var(--text-secondary);
+    pointer-events: none;
+  }
+
+  .search-input {
+    width: 100%;
+    background: #191e23;
+    border: 1px solid #333d47;
+    color: var(--text-primary);
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    font-size: 0.9rem;
+    padding: 0.85rem 1rem 0.85rem 2.75rem;
+    border-radius: 2px;
+    transition: border-color 0.18s ease;
+  }
+
+  .search-input::placeholder {
+    color: var(--text-secondary);
+    opacity: 0.85;
+  }
+
+  .search-input:focus-visible {
+    outline: 2px solid var(--accent-orange-bright);
+    outline-offset: 2px;
+    border-color: var(--accent-orange);
+  }
+
+  .results-counter {
+    position: absolute;
+    right: 1rem;
+    font-size: 0.72rem;
+    font-family: ui-monospace, monospace;
+    color: var(--text-secondary);
+    pointer-events: none;
+  }
+
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .filter-chip {
+    background: #191e23;
+    border: 1px solid #2e3740;
+    color: #9cb0bd;
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    padding: 0.4rem 0.7rem;
+    border-radius: 2px;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: color 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+  }
+
+  .filter-chip:hover {
+    color: var(--text-primary);
+    border-color: var(--accent-orange);
+  }
+
+  .filter-chip:focus-visible {
+    outline: 2px solid var(--accent-orange-bright);
+    outline-offset: 2px;
+  }
+
+  .filter-chip.active {
+    background: var(--accent-orange);
+    border-color: var(--accent-orange);
+    color: #f2ede4;
+  }
+
+  .thought-content {
+    max-width: 1100px;
+  }
+
+  .thought-list {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .thought-card {
+    display: grid;
+    grid-template-columns: 132px minmax(0, 1fr);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 2px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+    overflow: hidden;
+    transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .thought-card[hidden] {
+    display: none;
+  }
+
+  .thought-card:hover {
+    border-color: var(--accent-orange-muted);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+  }
+
+  .record-spine {
+    background: rgba(217, 107, 39, 0.07);
+    border-right: 1px solid var(--border-subtle);
+    padding: 1.5rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    justify-content: center;
+  }
+
+  .spine-index {
+    font-size: 0.66rem;
+    font-family: ui-monospace, monospace;
+    letter-spacing: 0.1em;
+    color: var(--text-secondary);
+  }
+
+  .spine-time {
+    font-size: 1.15rem;
+    font-family: ui-monospace, monospace;
+    font-weight: 700;
+    color: var(--accent-orange-bright);
+  }
+
+  .spine-label {
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--text-secondary);
+  }
+
+  .thought-main {
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+    min-width: 0;
+  }
+
+  .category-badge {
+    display: inline-flex;
+    background: rgba(217, 107, 39, 0.12);
+    border: 1px solid var(--accent-orange-muted);
+    color: var(--accent-orange-bright);
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    padding: 0.22rem 0.55rem;
+    border-radius: 2px;
+    text-transform: uppercase;
+  }
+
+  .thought-name {
+    font-size: clamp(1.15rem, 2vw, 1.45rem);
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0.6rem 0 0.3rem;
+    line-height: 1.2;
+    letter-spacing: 0.03em;
+  }
+
+  .flavor-text {
+    font-family: 'Libre Baskerville', Georgia, serif;
+    font-style: italic;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    color: var(--text-secondary);
+    margin: 0;
+  }
+
+  .thought-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .thought-field {
+    background: #14181c;
+    border: 1px solid #232b33;
+    padding: 0.75rem 0.9rem;
+    border-radius: 2px;
+  }
+
+  .thought-field h3 {
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    margin: 0 0 0.35rem;
+  }
+
+  .thought-field p {
+    font-size: 0.82rem;
+    line-height: 1.5;
+    color: #d6dde4;
+    margin: 0;
+  }
+
+  .field-problem h3 {
+    color: #e65c55;
+  }
+
+  .field-solution h3 {
+    color: #6ee7a0;
+  }
+
+  .field-temp h3 {
+    color: var(--accent-amber);
+  }
+
+  .field-perm h3 {
+    color: #7faac2;
+  }
+
+  .no-results {
+    text-align: center;
+    padding: 4rem 1rem;
+    color: var(--text-secondary);
+  }
+
+  .no-results-icon {
+    font-size: 2.5rem;
+    color: var(--accent-orange);
+    display: block;
+    margin-bottom: 0.5rem;
+  }
+
+  @media (max-width: 760px) {
+    .thought-card {
+      grid-template-columns: 1fr;
+    }
+
+    .record-spine {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      border-right: 0;
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0.75rem 1rem;
+    }
+
+    .thought-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .search-wrapper {
+      flex-wrap: wrap;
+    }
+
+    .results-counter {
+      position: static;
+      flex-basis: 100%;
+      margin-top: 0.5rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thought-card {
+      transition: none;
+    }
+
+    .thought-card:hover {
+      transform: none;
+    }
+  }
+</style>

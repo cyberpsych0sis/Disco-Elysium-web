@@ -1,0 +1,1247 @@
+---
+// src/pages/skills.astro
+import Layout from '../layouts/Layout.astro';
+import skillsData from '../data/skills.json';
+import type { Attribute, Skill } from '../types/disco';
+
+const skills: Skill[] = skillsData as Skill[];
+
+const attributes: Attribute[] = ['Intellect', 'Psyche', 'Physique', 'Motorics'];
+
+function withAlpha(hex: string, alpha: number): string {
+  const value = hex.replace('#', '');
+  const r = parseInt(value.slice(0, 2), 16);
+  const g = parseInt(value.slice(2, 4), 16);
+  const b = parseInt(value.slice(4, 6), 16);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+const attributeMeta: Record<Attribute, { subtitle: string }> = {
+  Intellect: { subtitle: 'Six voices of reason, recall, and performance. Press a node to open its case file.' },
+  Psyche: { subtitle: 'Six voices of will, feeling, and influence. Press a node to open its case file.' },
+  Physique: { subtitle: 'Six voices of flesh, appetite, and instinct. Press a node to open its case file.' },
+  Motorics: { subtitle: 'Six voices of nerve, grace, and perception. Press a node to open its case file.' },
+};
+
+const skillGroups = attributes.map((attribute) => {
+  const groupSkills = skills.filter((skill) => skill.attribute === attribute);
+  return {
+    attribute,
+    color: groupSkills[0]?.color ?? '#888888',
+    subtitle: attributeMeta[attribute].subtitle,
+    skills: groupSkills,
+  };
+});
+
+function getInitials(name: string): string {
+  return name
+    .split(/[\s/]+/)
+    .filter(Boolean)
+    .map((part) => part[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+}
+---
+
+<Layout title="Neural Skills Archive — Disco Elysium" activeTab="skills">
+  <header class="dossier-hero">
+    <div class="dossier-hero-container">
+      <div class="dossier-stamp">
+        <span class="stamp-badge">RCM NEUROLOGICAL REGISTRY</span>
+        <span class="file-num">INDEX // 24-VECTOR-CONFIGURATION</span>
+      </div>
+      <h1 class="page-title">NEURAL SKILLS DOSSIER</h1>
+      <p class="page-desc">
+       Twenty-four internal voices divided across four governing attributes. Each skill is a lens, a reflex, and a recurring argument in the ongoing case of Detective Harry Du Bois.
+      </p>
+
+      <p class="hero-note" aria-label="Archive summary">
+        <span class="hero-note-mark" aria-hidden="true"></span>
+        {skills.length} vectors across {attributes.length} attributes
+      </p>
+    </div>
+  </header>
+
+  <div class="dossier-content">
+    <section class="columns-board" aria-label="Skill columns by attribute">
+      {skillGroups.map((group) => (
+        <section
+          class="attribute-column"
+          aria-labelledby={`column-title-${group.attribute.toLowerCase()}`}
+          style={`--column-color: ${group.color}; --column-glow: ${withAlpha(group.color, 0.28)}; --column-soft: ${withAlpha(group.color, 0.14)}; --column-border: ${withAlpha(group.color, 0.42)}; --column-text: ${withAlpha(group.color, 0.92)};`}
+        >
+          <div class="column-frame">
+            <header class="column-head">
+              <p class="column-registry">Neural column / attribute registry</p>
+              <h2 class="column-title" id={`column-title-${group.attribute.toLowerCase()}`}>{group.attribute.toUpperCase()}</h2>
+              <p class="column-subtitle">{group.subtitle}</p>
+            </header>
+
+            <div class="column-stack" aria-label={`${group.attribute} skills`}>
+              {group.skills.map((skill, index) => (
+                <button
+                  type="button"
+                  class="skill-node"
+                  data-skill-id={skill.id}
+                  data-attribute={skill.attribute}
+                  aria-haspopup="dialog"
+                  aria-controls="skill-dialog"
+                  aria-expanded="false"
+                  aria-label={`Open ${skill.name} details`}
+                  style={`--node-delay: ${index * 70}ms;`}
+                >
+                  <span class="node-index" aria-hidden="true">0{index + 1}</span>
+                  <span class="node-frame">
+                    <span class="node-fallback" aria-hidden="true">{getInitials(skill.name)}</span>
+                    <img
+                      class="node-portrait"
+                      src={`/skills/${skill.id}.webp`}
+                      alt=""
+                      width="96"
+                      height="128"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </span>
+                  <span class="node-meta">
+                    <span class="node-name">{skill.name}</span>
+                    <span class="node-tagline">{skill.tagline}</span>
+                  </span>
+                  <span class="node-open" aria-hidden="true">
+                    <span class="node-open-label">OPEN FILE</span>
+                    <span class="node-open-arrow">→</span>
+                  </span>
+                </button>
+              ))}
+            </div>
+
+            <p class="column-footnote">
+              <span class="footnote-mark" aria-hidden="true"></span>
+              {group.skills.length} active vectors
+            </p>
+          </div>
+        </section>
+      ))}
+    </section>
+
+    <!-- Columns are the primary navigation; the dialog below provides the full case file. -->
+  </div>
+
+
+
+  <dialog class="skill-dialog" id="skill-dialog" aria-labelledby="dialog-skill-name">
+    <div class="dialog-shell">
+      <button type="button" class="dialog-close" id="dialog-close" aria-label="Close skill details">
+        <span aria-hidden="true">×</span>
+      </button>
+
+      <div class="dialog-layout">
+        <figure class="dialog-portrait">
+          <span class="dialog-portrait-fallback" id="dialog-fallback" aria-hidden="true"></span>
+          <img class="dialog-portrait-img" id="dialog-portrait" src="" alt="" width="360" height="480" decoding="async" />
+          <div class="dialog-portrait-caption">
+            <span class="dialog-attribute" id="dialog-attribute"></span>
+            <span class="dialog-id" id="dialog-id"></span>
+          </div>
+        </figure>
+
+        <div class="dialog-body">
+          <p class="dialog-file-label">Neural case file</p>
+          <h3 class="dialog-skill-name" id="dialog-skill-name"></h3>
+          <p class="dialog-tagline" id="dialog-tagline"></p>
+          <p class="dialog-description" id="dialog-description"></p>
+
+          <div class="dialog-effects">
+            <div class="dialog-effect effect-high">
+              <span class="effect-label">ELEVATED</span>
+              <p id="dialog-raised"></p>
+            </div>
+            <div class="dialog-effect effect-low">
+              <span class="effect-label">DEPLETED</span>
+              <p id="dialog-low"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+</Layout>
+
+<script define:vars={{ skills }}>
+  const skillNodes = document.querySelectorAll('.skill-node');
+  const dialog = document.getElementById('skill-dialog');
+  const dialogClose = document.getElementById('dialog-close');
+  const dialogPortrait = document.getElementById('dialog-portrait');
+  const dialogFallback = document.getElementById('dialog-fallback');
+  const dialogAttribute = document.getElementById('dialog-attribute');
+  const dialogId = document.getElementById('dialog-id');
+  const dialogName = document.getElementById('dialog-skill-name');
+  const dialogTagline = document.getElementById('dialog-tagline');
+  const dialogDescription = document.getElementById('dialog-description');
+  const dialogRaised = document.getElementById('dialog-raised');
+  const dialogLow = document.getElementById('dialog-low');
+
+  // Dramatic open/close treatment for all skills.
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  let lastTrigger = null;
+  let isClosing = false;
+
+  function getInitials(name) {
+    return name
+      .split(/[\s/]+/)
+      .filter(Boolean)
+      .map((part) => part[0])
+      .join('')
+      .slice(0, 2)
+      .toUpperCase();
+  }
+
+  function openSkillDialog(skillId, trigger) {
+    const skill = skills.find((entry) => entry.id === skillId);
+    if (!skill || !(dialog instanceof HTMLDialogElement)) return;
+    if (dialog.open && !isClosing) closeSkillDialog(true);
+
+    const show = () => {
+      const globalIndex = skills.findIndex((entry) => entry.id === skillId);
+      lastTrigger = trigger || null;
+      isClosing = false;
+      dialog.classList.remove('is-closing');
+      dialog.classList.add('is-dramatic');
+      skillNodes.forEach((node) => node.setAttribute('aria-expanded', String(node === trigger)));
+
+      dialog.style.setProperty('--dialog-color', skill.color);
+      dialogFallback.textContent = getInitials(skill.name);
+      dialogPortrait.classList.remove('portrait-missing');
+      dialogPortrait.src = `/skills/${skill.id}.webp`;
+      dialogPortrait.alt = `Portrait of ${skill.name}`;
+      dialogAttribute.textContent = skill.attribute;
+      dialogId.textContent = `SK-${String(globalIndex + 1).padStart(2, '0')}`;
+      dialogName.textContent = skill.name;
+      dialogTagline.textContent = skill.tagline;
+      dialogDescription.textContent = skill.description;
+      dialogRaised.textContent = skill.raisedEffect;
+      dialogLow.textContent = skill.lowEffect;
+
+      dialog.showModal();
+    };
+
+    if (!reduceMotion.matches && trigger instanceof HTMLElement) {
+      trigger.classList.add('is-launching');
+      window.setTimeout(() => {
+        trigger.classList.remove('is-launching');
+        show();
+      }, 140);
+      return;
+    }
+
+    show();
+  }
+
+  function closeSkillDialog(immediate = false) {
+    if (!(dialog instanceof HTMLDialogElement) || !dialog.open || isClosing) return;
+
+    const shouldAnimate = !immediate && !reduceMotion.matches;
+    if (!shouldAnimate) {
+      dialog.close();
+      return;
+    }
+
+    isClosing = true;
+    dialog.classList.add('is-closing');
+
+    const shell = dialog.querySelector('.dialog-shell');
+    const finishClose = () => {
+      if (!isClosing) return;
+      isClosing = false;
+      dialog.classList.remove('is-closing');
+      if (dialog.open) dialog.close();
+    };
+
+    let settled = false;
+    const settle = () => {
+      if (settled) return;
+      settled = true;
+      finishClose();
+    };
+
+    shell?.addEventListener('animationend', settle, { once: true });
+    window.setTimeout(settle, 420);
+  }
+
+  skillNodes.forEach((node) => {
+    node.addEventListener('click', () => openSkillDialog(node.dataset.skillId || '', node));
+
+    const nodePortrait = node.querySelector('.node-portrait');
+    if (nodePortrait) {
+      nodePortrait.addEventListener('error', () => nodePortrait.classList.add('portrait-missing'));
+    }
+  });
+
+  if (dialogClose) {
+    dialogClose.addEventListener('click', () => closeSkillDialog());
+  }
+
+  if (dialogPortrait) {
+    dialogPortrait.addEventListener('error', () => dialogPortrait.classList.add('portrait-missing'));
+  }
+
+  if (dialog instanceof HTMLDialogElement) {
+    dialog.addEventListener('cancel', (event) => {
+      if (!reduceMotion.matches) {
+        event.preventDefault();
+        closeSkillDialog();
+      }
+    });
+
+    dialog.addEventListener('click', (event) => {
+      const rect = dialog.getBoundingClientRect();
+      const inside =
+        event.clientX >= rect.left &&
+        event.clientX <= rect.right &&
+        event.clientY >= rect.top &&
+        event.clientY <= rect.bottom;
+      if (!inside) closeSkillDialog();
+    });
+
+    dialog.addEventListener('close', () => {
+      isClosing = false;
+      dialog.classList.remove('is-closing');
+      skillNodes.forEach((node) => node.setAttribute('aria-expanded', 'false'));
+      if (lastTrigger instanceof HTMLElement) {
+        lastTrigger.focus();
+      }
+    });
+  }
+</script>
+
+<style>
+  .dossier-hero {
+    position: relative;
+    background: radial-gradient(circle at 50% 10%, #222830 0%, #15181b 80%);
+    border-bottom: 1px solid var(--border-color);
+    padding: 3.5rem 1.5rem 2.5rem;
+    overflow: hidden;
+  }
+
+  .dossier-hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.012),
+      rgba(255, 255, 255, 0.012) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+    pointer-events: none;
+  }
+
+  .dossier-hero-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+
+  .dossier-stamp {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    border: 1px solid var(--accent-orange);
+    padding: 0.3rem 0.7rem;
+    border-radius: 2px;
+    margin-bottom: 1rem;
+  }
+
+  .stamp-badge {
+    font-size: 0.7rem;
+    font-weight: 800;
+    color: var(--accent-orange-bright);
+    letter-spacing: 0.15em;
+  }
+
+  .file-num {
+    font-size: 0.7rem;
+    font-family: ui-monospace, monospace;
+    color: var(--text-secondary);
+    letter-spacing: 0.1em;
+  }
+
+  .page-title {
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--text-primary);
+    margin: 0 0 0.75rem;
+    text-transform: uppercase;
+  }
+
+  .page-desc {
+    font-family: 'Libre Baskerville', Georgia, serif;
+    font-size: 1.05rem;
+    color: var(--text-secondary);
+    max-width: 780px;
+    line-height: 1.7;
+    margin: 0 0 1.75rem;
+    font-style: italic;
+  }
+
+  .hero-note {
+    margin: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #b7c4cd;
+  }
+
+  .hero-note-mark {
+    width: 28px;
+    height: 1px;
+    background: var(--accent-orange);
+    box-shadow: 0 0 10px rgba(217, 107, 39, 0.35);
+    flex-shrink: 0;
+  }
+
+  .dossier-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 3rem 1.5rem 5rem;
+    width: 100%;
+  }
+
+  .columns-board {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.25rem;
+    margin: 0 0 3rem;
+    align-items: stretch;
+  }
+
+  .attribute-column {
+    min-width: 0;
+    display: flex;
+  }
+
+  .attribute-column[hidden] {
+    display: none;
+  }
+
+  .column-frame {
+    position: relative;
+    background:
+      linear-gradient(180deg, rgba(26, 31, 36, 0.96) 0%, rgba(14, 18, 22, 0.98) 100%);
+    border: 1px solid #31414d;
+    border-top: 3px solid var(--column-color);
+    padding: 1.25rem 1.25rem 1rem;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.03);
+    overflow: hidden;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .column-frame::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 50% 0%, var(--column-glow), transparent 58%),
+      repeating-linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.012) 0,
+        rgba(255, 255, 255, 0.012) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+    pointer-events: none;
+  }
+
+  .column-frame > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .column-head {
+    text-align: center;
+    padding: 0.35rem 0.5rem 1.25rem;
+    border-bottom: 1px solid var(--column-soft);
+    margin-bottom: 1rem;
+  }
+
+  .column-registry {
+    margin: 0 0 0.65rem;
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: #93a3ae;
+  }
+
+  .column-title {
+    margin: 0;
+    font-size: clamp(1.7rem, 2.2vw, 2.5rem);
+    line-height: 1;
+    letter-spacing: 0.08em;
+    color: color-mix(in srgb, var(--column-color) 28%, #f2ede4);
+    text-shadow: 0 0 28px var(--column-glow);
+    overflow-wrap: anywhere;
+  }
+
+  .column-subtitle {
+    margin: 0.85rem auto 0;
+    max-width: 32ch;
+    font-family: 'Libre Baskerville', Georgia, serif;
+    font-size: 0.82rem;
+    line-height: 1.65;
+    color: #b2bec7;
+    font-style: italic;
+  }
+
+  .column-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .skill-node {
+    appearance: none;
+    position: relative;
+    width: 100%;
+    display: grid;
+    grid-template-columns: auto 64px minmax(0, 1fr);
+    grid-template-areas:
+      "index portrait meta"
+      "index portrait action";
+    align-items: center;
+    gap: 0.3rem 1rem;
+    padding: 0.9rem 1rem 0.9rem 0.85rem;
+    background: linear-gradient(180deg, rgba(34, 44, 52, 0.92), rgba(20, 26, 31, 0.96));
+    border: 1px solid #3a4a56;
+    color: inherit;
+    cursor: pointer;
+    text-align: left;
+    overflow: hidden;
+    transition:
+      transform 0.18s ease,
+      border-color 0.22s ease,
+      box-shadow 0.22s ease,
+      background-color 0.22s ease;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  }
+
+  .skill-node::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, var(--column-soft), transparent 42%, transparent 100%);
+    opacity: 0;
+    transition: opacity 0.22s ease;
+    pointer-events: none;
+  }
+
+  .skill-node:hover,
+  .skill-node:focus-visible {
+    transform: translateY(-2px);
+    border-color: var(--column-color);
+    box-shadow:
+      0 0 0 1px var(--column-border),
+      0 0 24px var(--column-glow),
+      0 10px 24px rgba(0, 0, 0, 0.35);
+  }
+
+  .skill-node:hover::before,
+  .skill-node:focus-visible::before {
+    opacity: 1;
+  }
+
+  .skill-node:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--column-color) 55%, white);
+    outline-offset: 2px;
+  }
+
+  .skill-node:active {
+    transform: translateY(0);
+  }
+
+  .node-index {
+    grid-area: index;
+    font-size: 0.62rem;
+    font-family: ui-monospace, SFMono-Regular, monospace;
+    letter-spacing: 0.14em;
+    color: color-mix(in srgb, var(--column-color) 45%, #9aa8b2);
+    align-self: start;
+    padding-top: 0.35rem;
+  }
+
+  .node-frame {
+    grid-area: portrait;
+    position: relative;
+    width: 64px;
+    height: 82px;
+    border: 1px solid color-mix(in srgb, var(--column-color) 45%, #3a4650);
+    background: radial-gradient(circle at 50% 25%, var(--column-glow), rgba(10, 14, 18, 0.92) 72%);
+    overflow: hidden;
+    flex-shrink: 0;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.04);
+    align-self: start;
+  }
+
+  .node-frame::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(10, 13, 16, 0.55), transparent 55%);
+    pointer-events: none;
+  }
+
+  .node-portrait {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 18%;
+    filter: saturate(0.72) brightness(0.92) sepia(0.12);
+    transition: transform 0.25s ease, filter 0.25s ease;
+    display: block;
+  }
+
+  .skill-node:hover .node-portrait,
+  .skill-node:focus-visible .node-portrait {
+    transform: scale(1.04);
+    filter: saturate(0.95) brightness(1.02) sepia(0.04);
+  }
+
+  .node-portrait.portrait-missing {
+    display: none;
+  }
+
+  .node-fallback {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: color-mix(in srgb, var(--column-color) 55%, #d7e2e8);
+    background: #141a1f;
+  }
+
+  .node-meta {
+    grid-area: meta;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.28rem;
+    padding: 0.15rem 0 0;
+  }
+
+  .node-name {
+    font-size: 0.96rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: #edf3f6;
+    line-height: 1.25;
+    overflow-wrap: break-word;
+  }
+
+  .node-tagline {
+    font-size: 0.74rem;
+    line-height: 1.55;
+    color: #a6b5bf;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .node-open {
+    grid-area: action;
+    align-self: center;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding-left: 0;
+    color: color-mix(in srgb, var(--column-color) 52%, #cfd8de);
+    font-size: 0.58rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .node-open-arrow {
+    font-size: 0.85rem;
+    line-height: 1;
+    transition: transform 0.18s ease;
+  }
+
+  .skill-node:hover .node-open-arrow,
+  .skill-node:focus-visible .node-open-arrow {
+    transform: translateX(4px);
+  }
+
+  .column-footnote {
+    margin: 1rem 0 0;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--column-soft);
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.64rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #8a98a3;
+  }
+
+  .footnote-mark {
+    width: 18px;
+    height: 1px;
+    background: var(--column-color);
+    box-shadow: 0 0 10px var(--column-glow);
+  }
+
+
+  .skill-dialog {
+    width: min(980px, calc(100vw - 2rem));
+    max-width: 980px;
+    padding: 0;
+    border: 1px solid #44525d;
+    border-top: 3px solid var(--dialog-color, #5b8296);
+    background: #14191e;
+    color: var(--text-primary);
+    box-shadow: 0 28px 90px rgba(0, 0, 0, 0.65), 0 0 0 1px color-mix(in srgb, var(--dialog-color, #5b8296) 18%, transparent);
+    overflow: visible;
+  }
+
+  .skill-dialog::backdrop {
+    background: rgba(8, 11, 14, 0.78);
+    backdrop-filter: blur(3px);
+  }
+
+  .dialog-shell {
+    position: relative;
+    background:
+      radial-gradient(circle at 18% 0%, color-mix(in srgb, var(--dialog-color, #5b8296) 18%, transparent), transparent 42%),
+      linear-gradient(180deg, #1a2229 0%, #12171c 100%);
+  }
+
+  .dialog-close {
+    position: absolute;
+    top: 0.85rem;
+    right: 0.85rem;
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    background: rgba(10, 14, 18, 0.72);
+    border: 1px solid #445665;
+    color: #d7e3ea;
+    font-size: 1.4rem;
+    line-height: 1;
+    cursor: pointer;
+    z-index: 3;
+    transition: border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+  }
+
+  .dialog-close:hover,
+  .dialog-close:focus-visible {
+    border-color: color-mix(in srgb, var(--dialog-color, #5b8296) 70%, white);
+    color: #ffffff;
+    box-shadow: 0 0 18px color-mix(in srgb, var(--dialog-color, #5b8296) 30%, transparent);
+    outline: none;
+  }
+
+  .dialog-layout {
+    display: grid;
+    grid-template-columns: minmax(260px, 380px) minmax(0, 1fr);
+    min-height: 420px;
+  }
+
+  .dialog-portrait {
+    position: relative;
+    margin: 0;
+    min-height: 420px;
+    background: #0d1115;
+    border-right: 1px solid #31414d;
+    overflow: hidden;
+  }
+
+  .dialog-portrait-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 14%;
+    filter: saturate(0.8) brightness(0.96) contrast(1.04);
+    display: block;
+  }
+
+  .dialog-portrait-img.portrait-missing {
+    display: none;
+  }
+
+  .dialog-portrait-fallback {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: 5rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    color: rgba(143, 177, 196, 0.2);
+  }
+
+  .dialog-portrait::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(to top, rgba(10, 13, 16, 0.88) 0%, rgba(10, 13, 16, 0.08) 48%),
+      linear-gradient(to right, rgba(10, 13, 16, 0.08), transparent 35%);
+    pointer-events: none;
+  }
+
+  .dialog-portrait-caption {
+    position: absolute;
+    left: 1.1rem;
+    right: 1.1rem;
+    bottom: 1rem;
+    z-index: 1;
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    align-items: flex-end;
+  }
+
+  .dialog-attribute {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.32rem 0.6rem;
+    border: 1px solid color-mix(in srgb, var(--dialog-color, #5b8296) 60%, white);
+    background: rgba(10, 14, 18, 0.72);
+    color: color-mix(in srgb, var(--dialog-color, #5b8296) 35%, #edf3f6);
+    font-size: 0.64rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .dialog-id {
+    font-size: 0.66rem;
+    font-family: ui-monospace, SFMono-Regular, monospace;
+    letter-spacing: 0.12em;
+    color: #aebbc4;
+  }
+
+  .dialog-body {
+    padding: 2rem 2rem 1.75rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+  }
+
+  .dialog-file-label {
+    margin: 0 0 0.9rem;
+    font-size: 0.64rem;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--dialog-color, #5b8296) 55%, #c9d4dc);
+  }
+
+  .dialog-skill-name {
+    margin: 0;
+    font-size: clamp(2rem, 4.2vw, 3.4rem);
+    line-height: 0.95;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #f0f4f6;
+    overflow-wrap: break-word;
+  }
+
+  .dialog-tagline {
+    margin: 1rem 0 0;
+    font-family: 'Libre Baskerville', Georgia, serif;
+    font-size: 1rem;
+    line-height: 1.7;
+    color: color-mix(in srgb, var(--dialog-color, #5b8296) 42%, #dbe7ee);
+    font-style: italic;
+    max-width: 34ch;
+  }
+
+  .dialog-description {
+    margin: 1.25rem 0 0;
+    font-size: 0.96rem;
+    line-height: 1.75;
+    color: #d7dfe5;
+    max-width: 60ch;
+  }
+
+  .dialog-effects {
+    margin-top: 1.6rem;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem;
+  }
+
+  .dialog-effect {
+    padding: 0.85rem 0.95rem;
+    background: rgba(10, 14, 18, 0.44);
+    border: 1px solid #2d3942;
+    border-left: 2px solid var(--dialog-color, #5b8296);
+    min-width: 0;
+  }
+
+  .dialog-effect p {
+    margin: 0;
+    font-size: 0.8rem;
+    line-height: 1.65;
+    color: #d2dbe1;
+  }
+
+  /* Dramatic open/close treatment for all skills. */
+  .skill-node.is-launching {
+    transform: translateY(-1px) scale(0.985);
+    border-color: var(--column-color) !important;
+    box-shadow:
+      0 0 0 2px color-mix(in srgb, var(--column-color) 70%, white),
+      0 0 36px color-mix(in srgb, var(--column-color) 70%, transparent),
+      0 0 80px color-mix(in srgb, var(--column-color) 30%, transparent),
+      0 10px 24px rgba(0, 0, 0, 0.4) !important;
+    transition: transform 90ms ease, box-shadow 90ms ease, border-color 90ms ease;
+  }
+
+  .skill-node.is-launching::before {
+    opacity: 1 !important;
+  }
+
+  .skill-node.is-launching .node-portrait {
+    filter: saturate(1.15) brightness(1.2) contrast(1.05);
+    transform: scale(1.04);
+  }
+
+  .skill-node.is-launching .node-name {
+    color: #ffffff;
+    text-shadow: 0 0 20px color-mix(in srgb, var(--column-color) 75%, transparent);
+  }
+
+  .skill-dialog.is-dramatic[open] {
+    animation: dialog-slam 280ms cubic-bezier(0.14, 1, 0.3, 1) both;
+  }
+
+  .skill-dialog.is-dramatic[open]::backdrop {
+    background:
+      radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--dialog-color) 55%, transparent), transparent 42%),
+      radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--dialog-color) 18%, transparent), transparent 70%),
+      rgba(4, 7, 10, 0.84);
+    backdrop-filter: blur(5px);
+    animation: dialog-backdrop-hit 320ms ease-out both;
+  }
+
+  .skill-dialog.is-dramatic.is-closing {
+    animation: dialog-drop 160ms ease-in both;
+  }
+
+  .skill-dialog.is-dramatic.is-closing::backdrop {
+    animation: dialog-backdrop-out 160ms ease-in both;
+  }
+
+  .skill-dialog.is-dramatic .dialog-shell {
+    overflow: hidden;
+  }
+
+  .skill-dialog.is-dramatic .dialog-shell::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 2px solid color-mix(in srgb, var(--dialog-color) 85%, white);
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--dialog-color) 55%, transparent),
+      0 0 80px color-mix(in srgb, var(--dialog-color) 50%, transparent),
+      0 0 160px color-mix(in srgb, var(--dialog-color) 22%, transparent),
+      inset 0 0 100px color-mix(in srgb, var(--dialog-color) 18%, transparent);
+    pointer-events: none;
+    z-index: 3;
+    opacity: 0;
+  }
+
+  .skill-dialog.is-dramatic[open] .dialog-shell::before {
+    animation: dialog-frame-flash 700ms ease-out 10ms both;
+  }
+
+  .skill-dialog.is-dramatic .dialog-shell::after {
+    content: '';
+    position: absolute;
+    inset: -25%;
+    background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--dialog-color) 60%, transparent), transparent 55%);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 2;
+    mix-blend-mode: screen;
+  }
+
+  .skill-dialog.is-dramatic[open] .dialog-shell::after {
+    animation: dialog-bloom 520ms ease-out both;
+  }
+
+  .skill-dialog.is-dramatic[open] .dialog-portrait-img:not(.portrait-missing) {
+    animation: dialog-portrait-hit 420ms cubic-bezier(0.16, 1, 0.3, 1) 40ms both;
+  }
+
+  .skill-dialog.is-dramatic[open] .dialog-portrait-fallback {
+    animation: dialog-content-in 220ms ease-out 40ms both;
+  }
+
+  .skill-dialog.is-dramatic[open] .dialog-file-label,
+  .skill-dialog.is-dramatic[open] .dialog-skill-name,
+  .skill-dialog.is-dramatic[open] .dialog-tagline,
+  .skill-dialog.is-dramatic[open] .dialog-description,
+  .skill-dialog.is-dramatic[open] .dialog-effects {
+    animation: dialog-content-in 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .skill-dialog.is-dramatic[open] .dialog-file-label { animation-delay: 30ms; }
+  .skill-dialog.is-dramatic[open] .dialog-skill-name {
+    animation-name: dialog-name-hit;
+    animation-duration: 520ms;
+    animation-delay: 40ms;
+  }
+  .skill-dialog.is-dramatic[open] .dialog-tagline { animation-delay: 100ms; }
+  .skill-dialog.is-dramatic[open] .dialog-description { animation-delay: 140ms; }
+  .skill-dialog.is-dramatic[open] .dialog-effects { animation-delay: 180ms; }
+
+  .skill-dialog.is-dramatic[open] .dialog-effect {
+    animation: dialog-content-in 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .skill-dialog.is-dramatic[open] .dialog-effect.effect-high { animation-delay: 200ms; }
+  .skill-dialog.is-dramatic[open] .dialog-effect.effect-low { animation-delay: 230ms; }
+
+  .skill-dialog.is-dramatic.is-closing .dialog-shell::before,
+  .skill-dialog.is-dramatic.is-closing .dialog-shell::after {
+    display: none;
+  }
+
+  .skill-dialog.is-dramatic.is-closing .dialog-portrait-img,
+  .skill-dialog.is-dramatic.is-closing .dialog-portrait-fallback,
+  .skill-dialog.is-dramatic.is-closing .dialog-file-label,
+  .skill-dialog.is-dramatic.is-closing .dialog-skill-name,
+  .skill-dialog.is-dramatic.is-closing .dialog-tagline,
+  .skill-dialog.is-dramatic.is-closing .dialog-description,
+  .skill-dialog.is-dramatic.is-closing .dialog-effects,
+  .skill-dialog.is-dramatic.is-closing .dialog-effect {
+    animation: dialog-content-out 120ms ease-in both;
+  }
+
+  @keyframes dialog-slam {
+    0% {
+      opacity: 0;
+      transform: translateY(70px) scale(0.82);
+      filter: brightness(0.25) saturate(0.4);
+    }
+    45% {
+      opacity: 1;
+      transform: translateY(-8px) scale(1.02);
+      filter: brightness(1.35) saturate(1.3);
+    }
+    68% {
+      transform: translateY(2px) scale(0.995);
+      filter: brightness(1.05) saturate(1.05);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      filter: brightness(1) saturate(1);
+    }
+  }
+
+  @keyframes dialog-drop {
+    from {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      filter: brightness(1);
+    }
+    to {
+      opacity: 0;
+      transform: translateY(18px) scale(0.97);
+      filter: brightness(0.7);
+    }
+  }
+
+  @keyframes dialog-backdrop-hit {
+    0% { opacity: 0; }
+    15% { opacity: 1; }
+    100% { opacity: 1; }
+  }
+
+  @keyframes dialog-backdrop-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
+  }
+
+  @keyframes dialog-frame-flash {
+    0% {
+      opacity: 0;
+      box-shadow:
+        0 0 0 0 color-mix(in srgb, var(--dialog-color) 0%, transparent),
+        0 0 0 rgba(0, 0, 0, 0),
+        inset 0 0 0 rgba(0, 0, 0, 0);
+    }
+    15% {
+      opacity: 1;
+      box-shadow:
+        0 0 0 3px color-mix(in srgb, var(--dialog-color) 90%, white),
+        0 0 120px color-mix(in srgb, var(--dialog-color) 75%, transparent),
+        0 0 220px color-mix(in srgb, var(--dialog-color) 35%, transparent),
+        inset 0 0 120px color-mix(in srgb, var(--dialog-color) 28%, transparent);
+    }
+    100% {
+      opacity: 1;
+      box-shadow:
+        0 0 0 1px color-mix(in srgb, var(--dialog-color) 40%, transparent),
+        0 0 50px color-mix(in srgb, var(--dialog-color) 22%, transparent),
+        0 0 100px color-mix(in srgb, var(--dialog-color) 10%, transparent),
+        inset 0 0 60px color-mix(in srgb, var(--dialog-color) 8%, transparent);
+    }
+  }
+
+  @keyframes dialog-bloom {
+    0% {
+      opacity: 0;
+      transform: scale(0.85);
+    }
+    15% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    100% {
+      opacity: 0.3;
+      transform: scale(1.06);
+    }
+  }
+
+  @keyframes dialog-portrait-hit {
+    0% {
+      opacity: 0;
+      transform: scale(1.14) translateX(-14px);
+      filter: saturate(0) brightness(0.2) contrast(1.35);
+    }
+    35% {
+      opacity: 1;
+      filter: saturate(0.25) brightness(1.05) contrast(1.15);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1) translateX(0);
+      filter: saturate(0.8) brightness(0.96) contrast(1.04);
+    }
+  }
+
+  @keyframes dialog-name-hit {
+    0% {
+      opacity: 0;
+      transform: translateY(22px) scale(0.92);
+      filter: blur(2px);
+      text-shadow: 0 0 0 transparent;
+      color: #ffffff;
+    }
+    45% {
+      opacity: 1;
+      transform: translateY(-3px) scale(1.03);
+      filter: blur(0);
+      color: #ffffff;
+      text-shadow:
+        0 0 28px color-mix(in srgb, var(--dialog-color) 85%, white),
+        0 0 60px color-mix(in srgb, var(--dialog-color) 55%, transparent);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      filter: blur(0);
+      color: color-mix(in srgb, var(--dialog-color) 35%, #f0f4f6);
+      text-shadow: 0 0 0 transparent;
+    }
+  }
+
+  @keyframes dialog-content-in {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+      filter: blur(1px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+      filter: blur(0);
+    }
+  }
+
+  @keyframes dialog-content-out {
+    from { opacity: 1; transform: translateY(0); }
+    to { opacity: 0; transform: translateY(6px); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .skill-node:hover,
+    .skill-node:focus-visible,
+    .skill-node:hover .node-portrait,
+    .skill-node:focus-visible .node-portrait,
+    .skill-node:hover .node-open-arrow,
+    .skill-node:focus-visible .node-open-arrow {
+      transform: none;
+    }
+
+    .skill-node,
+    .node-portrait,
+    .node-open-arrow,
+    .dialog-close {
+      transition: none;
+    }
+
+    .skill-dialog.is-dramatic[open],
+    .skill-dialog.is-dramatic.is-closing,
+    .skill-dialog.is-dramatic[open]::backdrop,
+    .skill-dialog.is-dramatic.is-closing::backdrop,
+    .skill-dialog.is-dramatic[open] .dialog-shell,
+    .skill-dialog.is-dramatic.is-closing .dialog-shell,
+    .skill-dialog.is-dramatic[open] .dialog-shell::before,
+    .skill-dialog.is-dramatic[open] .dialog-shell::after,
+    .skill-dialog.is-dramatic[open] .dialog-portrait-img,
+    .skill-dialog.is-dramatic[open] .dialog-portrait-fallback,
+    .skill-dialog.is-dramatic[open] .dialog-file-label,
+    .skill-dialog.is-dramatic[open] .dialog-skill-name,
+    .skill-dialog.is-dramatic[open] .dialog-tagline,
+    .skill-dialog.is-dramatic[open] .dialog-description,
+    .skill-dialog.is-dramatic[open] .dialog-effects,
+    .skill-dialog.is-dramatic[open] .dialog-effect,
+    .skill-dialog.is-dramatic[open] .motif-kicker,
+    .skill-dialog.is-dramatic[open] .motif-result,
+    .skill-dialog.is-dramatic[open] .die-a,
+    .skill-dialog.is-dramatic[open] .die-b,
+    .skill-dialog.is-dramatic.is-closing .dialog-file-label,
+    .skill-dialog.is-dramatic.is-closing .dialog-skill-name,
+    .skill-dialog.is-dramatic.is-closing .dialog-tagline,
+    .skill-dialog.is-dramatic.is-closing .dialog-description,
+    .skill-dialog.is-dramatic.is-closing .dialog-effects,
+    .skill-dialog.is-dramatic.is-closing .dialog-portrait-img,
+    .skill-dialog.is-dramatic.is-closing .dialog-portrait-fallback,
+    .skill-dialog.is-dramatic.is-closing .dialog-motif {
+      animation: none !important;
+    }
+
+    .skill-dialog.is-dramatic[open] .motif-result {
+      opacity: 1;
+      transform: none;
+    }
+  }
+</style>

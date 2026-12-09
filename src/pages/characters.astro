@@ -1,0 +1,643 @@
+---
+// src/pages/characters.astro
+import Layout from '../layouts/Layout.astro';
+import charactersData from '../data/characters.json';
+import type { Character, CharacterCategory } from '../types/disco';
+
+const characters: Character[] = charactersData as Character[];
+
+const categories: CharacterCategory[] = [
+  'Investigating Detectives',
+  'Internal Psyche & Shadows',
+  'RCM Precinct 41 & 57',
+  'Pétanque & Old Veterans',
+  'The Victim & Mercenaries',
+  'Whirling-in-Rags & Witnesses',
+  'The Hardie Boys',
+  'Union & Dockworkers',
+  'Lorry Drivers & Plaza Vendors',
+  'Corporate & Wild Pines',
+  'Street Folk & Youths',
+  'Coastal Folk & Fishing Village',
+  'The Church & Ravers',
+  'Cryptids & Researchers',
+  'Doomed Commercial Area',
+  'Political Reading Group',
+  'Fugitives & The Deserter'
+];
+
+function getCategoryColor(category: CharacterCategory): { border: string; bg: string; text: string } {
+  switch (category) {
+    case 'Investigating Detectives':
+      return { border: '#d96b27', bg: 'rgba(217, 107, 39, 0.15)', text: '#eb7a34' };
+    case 'Internal Psyche & Shadows':
+      return { border: '#e0538b', bg: 'rgba(224, 83, 139, 0.15)', text: '#f27ea9' };
+    case 'RCM Precinct 41 & 57':
+      return { border: '#5b8296', bg: 'rgba(91, 130, 150, 0.16)', text: '#7faac2' };
+    case 'Pétanque & Old Veterans':
+      return { border: '#c97d3c', bg: 'rgba(201, 125, 60, 0.15)', text: '#e69d5e' };
+    case 'The Victim & Mercenaries':
+      return { border: '#c5413a', bg: 'rgba(197, 65, 58, 0.16)', text: '#e65c55' };
+    case 'Whirling-in-Rags & Witnesses':
+      return { border: '#c4823f', bg: 'rgba(196, 130, 63, 0.14)', text: '#deb071' };
+    case 'The Hardie Boys':
+      return { border: '#3b789e', bg: 'rgba(59, 120, 158, 0.16)', text: '#6aa9d2' };
+    case 'Union & Dockworkers':
+      return { border: '#4a7ab5', bg: 'rgba(74, 122, 181, 0.15)', text: '#7ca8e0' };
+    case 'Lorry Drivers & Plaza Vendors':
+      return { border: '#b88b4a', bg: 'rgba(184, 139, 74, 0.15)', text: '#d8ab6a' };
+    case 'Corporate & Wild Pines':
+      return { border: '#5a9387', bg: 'rgba(90, 147, 135, 0.16)', text: '#7abdb0' };
+    case 'Street Folk & Youths':
+      return { border: '#8e5b9f', bg: 'rgba(142, 91, 159, 0.15)', text: '#b987cc' };
+    case 'Coastal Folk & Fishing Village':
+      return { border: '#4a8f8a', bg: 'rgba(74, 143, 138, 0.15)', text: '#74bfb9' };
+    case 'The Church & Ravers':
+      return { border: '#d15e8b', bg: 'rgba(209, 94, 139, 0.16)', text: '#e882aa' };
+    case 'Cryptids & Researchers':
+      return { border: '#4ade80', bg: 'rgba(74, 222, 128, 0.14)', text: '#6ee7a0' };
+    case 'Doomed Commercial Area':
+      return { border: '#b59a57', bg: 'rgba(181, 154, 87, 0.16)', text: '#d6bb78' };
+    case 'Political Reading Group':
+      return { border: '#cf4444', bg: 'rgba(207, 68, 68, 0.15)', text: '#e86e6e' };
+    case 'Fugitives & The Deserter':
+      return { border: '#697480', bg: 'rgba(105, 116, 128, 0.18)', text: '#b1bcc7' };
+  }
+}
+---
+
+<Layout title="Complete Citizens & Psyche Archive — Disco Elysium" activeTab="characters">
+  <!-- Page Header -->
+  <header class="dossier-hero">
+    <div class="dossier-hero-container">
+      <div class="dossier-stamp">
+        <span class="stamp-badge">RCM CLASSIFIED CITIZENS ARCHIVE</span>
+        <span class="file-num">INDEX // MARTINAISE-FULL-ENCYCLOPEDIA</span>
+      </div>
+      <h1 class="page-title">CITIZENS & VOICES DOSSIER</h1>
+      <p class="page-desc">
+        Comprehensive field registry documenting every soul, witness, partner, veteran, raver, cryptid, and internal psyche voice that speaks to Detective Harry Du Bois across Revachol.
+      </p>
+
+      <!-- Live Search Box -->
+      <div class="search-wrapper">
+        <span class="search-icon">🔍</span>
+        <input 
+          type="text" 
+          id="character-search" 
+          class="search-input" 
+          placeholder="Search by name, quote, alias, or faction (e.g. 'Dora', 'Pétanque', 'Necktie', 'Phasmid', 'Tommy')..." 
+          aria-label="Filter characters"
+        />
+        <span class="results-counter" id="results-count">{characters.length} Entries cataloged</span>
+      </div>
+
+      <!-- Category Filter Bar -->
+      <nav class="filter-bar" id="filter-bar" aria-label="Category Filters">
+        <button class="filter-chip active" data-filter="all">ALL ENTRIES ({characters.length})</button>
+        {categories.map((cat) => {
+          const count = characters.filter((c) => c.category === cat).length;
+          return (
+            <button class="filter-chip" data-filter={cat}>
+              {cat} ({count})
+            </button>
+          );
+        })}
+      </nav>
+    </div>
+  </header>
+
+  <!-- Characters Grid -->
+  <div class="dossier-content">
+    <div class="cards-grid" id="characters-grid">
+      {characters.map((char) => {
+        const theme = getCategoryColor(char.category);
+        return (
+          <article 
+            class="char-card" 
+            data-category={char.category}
+            data-search-text={`${char.name} ${char.role} ${char.faction} ${char.location} ${char.description} ${char.iconicQuote} ${char.aliases?.join(' ') ?? ''}`.toLowerCase()}
+            style={`--theme-border: ${theme.border}; --theme-bg: ${theme.bg}; --theme-text: ${theme.text};`}
+          >
+            <!-- Card Header -->
+            <div class="card-top">
+              <span class="category-badge">
+                <span class="badge-dot"></span>
+                {char.category}
+              </span>
+              <span class="case-id">#{char.id.toUpperCase().slice(0, 10)}</span>
+            </div>
+
+            <div class="char-identity">
+              <div class="char-portrait" aria-hidden="true">
+                <img
+                  class="char-portrait-img"
+                  src={`/characters/${char.id}.webp`}
+                  alt={`Portrait of ${char.name}`}
+                  width="160"
+                  height="200"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <div class="char-portrait-fallback">
+                  <span>{char.name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toUpperCase() ?? '').join('')}</span>
+                </div>
+              </div>
+              <div class="char-identity-body">
+                <!-- Name & Role -->
+                <h2 class="char-name">{char.name}</h2>
+                <div class="char-role">{char.role}</div>
+              </div>
+            </div>
+
+            <!-- Aliases if any -->
+            {char.aliases && char.aliases.length > 0 && (
+              <div class="alias-row">
+                <span class="alias-label">AKA:</span>
+                <span class="alias-list">{char.aliases.join(' • ')}</span>
+              </div>
+            )}
+
+            <!-- Meta details -->
+            <div class="char-meta">
+              <div class="meta-item">
+                <span class="meta-title">FACTION</span>
+                <span class="meta-desc">{char.faction}</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-title">LOCATION</span>
+                <span class="meta-desc">{char.location}</span>
+              </div>
+            </div>
+
+            <!-- Description -->
+            <p class="char-desc">{char.description}</p>
+
+            <!-- Iconic Dialogue Quote -->
+            <div class="char-quote">
+              <span class="quote-mark">“</span>
+              <p class="quote-body">{char.iconicQuote}</p>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+
+    <!-- Empty search fallback -->
+    <div id="no-results" class="no-results" style="display: none;">
+      <span class="no-results-icon">∅</span>
+      <h3>NO CITIZEN RECORD FOUND</h3>
+      <p>No persons of interest match the query in the 41st Precinct archive.</p>
+    </div>
+  </div>
+</Layout>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('.filter-chip');
+  const cards = document.querySelectorAll<HTMLElement>('.char-card');
+  const searchInput = document.getElementById('character-search') as HTMLInputElement | null;
+  const resultsCount = document.getElementById('results-count');
+  const noResults = document.getElementById('no-results');
+
+  let activeCategory = 'all';
+  let searchTerm = '';
+
+  function applyFilters() {
+    let visibleCount = 0;
+
+    cards.forEach((card) => {
+      const categoryMatch = activeCategory === 'all' || card.getAttribute('data-category') === activeCategory;
+      const searchMatch = !searchTerm || (card.getAttribute('data-search-text') || '').includes(searchTerm);
+
+      if (categoryMatch && searchMatch) {
+        card.style.display = 'flex';
+        visibleCount++;
+      } else {
+        card.style.display = 'none';
+      }
+    });
+
+    if (resultsCount) {
+      resultsCount.textContent = `${visibleCount} Entr${visibleCount === 1 ? 'y' : 'ies'} on record`;
+    }
+
+    if (noResults) {
+      noResults.style.display = visibleCount === 0 ? 'block' : 'none';
+    }
+  }
+
+  // Category filter click
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      buttons.forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeCategory = btn.getAttribute('data-filter') || 'all';
+      applyFilters();
+    });
+  });
+
+  // Search input typing
+  if (searchInput) {
+    searchInput.addEventListener('input', (e) => {
+      searchTerm = (e.target as HTMLInputElement).value.trim().toLowerCase();
+      applyFilters();
+    });
+  }
+
+  // Portrait fallback when an image file is missing
+  document.querySelectorAll('.char-portrait-img').forEach((img) => {
+    const image = img as HTMLImageElement;
+    const markMissing = () => image.classList.add('portrait-missing');
+    if (image.complete && image.naturalWidth === 0) markMissing();
+    image.addEventListener('error', markMissing, { once: true });
+  });
+</script>
+
+<style>
+  .dossier-hero {
+    background: radial-gradient(circle at 50% 10%, #222830 0%, #15181b 80%);
+    border-bottom: 1px solid var(--border-color);
+    padding: 3.5rem 1.5rem 2.5rem;
+  }
+
+  .dossier-hero-container {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .dossier-stamp {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    border: 1px solid var(--accent-orange);
+    padding: 0.3rem 0.7rem;
+    border-radius: 2px;
+    margin-bottom: 1rem;
+  }
+
+  .stamp-badge {
+    font-size: 0.7rem;
+    font-weight: 800;
+    color: var(--accent-orange-bright);
+    letter-spacing: 0.15em;
+  }
+
+  .file-num {
+    font-size: 0.7rem;
+    font-family: ui-monospace, monospace;
+    color: var(--text-secondary);
+    letter-spacing: 0.1em;
+  }
+
+  .page-title {
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--text-primary);
+    margin: 0 0 0.75rem;
+    text-transform: uppercase;
+  }
+
+  .page-desc {
+    font-family: 'Libre Baskerville', Georgia, serif;
+    font-size: 1.05rem;
+    color: var(--text-secondary);
+    max-width: 780px;
+    line-height: 1.6;
+    margin: 0 0 1.75rem;
+    font-style: italic;
+  }
+
+  /* Search Input */
+  .search-wrapper {
+    position: relative;
+    max-width: 650px;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 1rem;
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    pointer-events: none;
+  }
+
+  .search-input {
+    width: 100%;
+    background: #191e23;
+    border: 1px solid #333d47;
+    color: #f2ede4;
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    font-size: 0.9rem;
+    padding: 0.85rem 1rem 0.85rem 2.75rem;
+    border-radius: 2px;
+    outline: none;
+    transition: border-color 0.18s ease;
+  }
+
+  .search-input:focus {
+    border-color: var(--accent-orange);
+  }
+
+  .results-counter {
+    position: absolute;
+    right: 1rem;
+    font-size: 0.72rem;
+    font-family: ui-monospace, monospace;
+    color: var(--text-muted);
+    pointer-events: none;
+  }
+
+  /* Category Filter Chips */
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .filter-chip {
+    background: #191e23;
+    border: 1px solid #2e3740;
+    color: #9cb0bd;
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    padding: 0.4rem 0.7rem;
+    border-radius: 2px;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all 0.18s ease;
+  }
+
+  .filter-chip:hover {
+    color: #f2ede4;
+    border-color: #d96b27;
+  }
+
+  .filter-chip.active {
+    background: #d96b27;
+    border-color: #d96b27;
+    color: #f2ede4;
+  }
+
+  /* Grid Layout */
+  .dossier-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 3rem 1.5rem 5rem;
+    width: 100%;
+  }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 1.5rem;
+  }
+
+  @media (max-width: 480px) {
+    .cards-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Character Card */
+  .char-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-top: 3px solid var(--theme-border);
+    padding: 1.5rem;
+    border-radius: 2px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    position: relative;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+    transition: transform 0.2s ease, border-color 0.2s ease;
+  }
+
+  .char-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+  }
+
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .category-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: var(--theme-bg);
+    border: 1px solid var(--theme-border);
+    color: var(--theme-text);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    padding: 0.25rem 0.55rem;
+    border-radius: 2px;
+    text-transform: uppercase;
+  }
+
+  .badge-dot {
+    width: 5px;
+    height: 5px;
+    background: var(--theme-text);
+    border-radius: 50%;
+  }
+
+  .case-id {
+    font-size: 0.68rem;
+    font-family: ui-monospace, monospace;
+    color: var(--text-muted);
+    letter-spacing: 0.1em;
+  }
+
+  .char-identity {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+  }
+
+  .char-portrait {
+    position: relative;
+    width: 84px;
+    min-width: 84px;
+    aspect-ratio: 4 / 5;
+    border: 1px solid color-mix(in srgb, var(--theme-border) 60%, #2a333b);
+    background:
+      linear-gradient(180deg, rgba(255,255,255,0.04), rgba(0,0,0,0.14)),
+      #14191e;
+    overflow: hidden;
+    box-shadow: 0 8px 18px rgba(0,0,0,0.35);
+  }
+
+  .char-portrait::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(255,255,255,0.05), transparent 35%, rgba(0,0,0,0.28));
+    pointer-events: none;
+  }
+
+  .char-portrait-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    filter: saturate(0.72) brightness(0.92) contrast(1.04);
+    transition: filter 0.25s ease, transform 0.25s ease;
+  }
+
+  .char-card:hover .char-portrait-img {
+    filter: saturate(0.95) brightness(1) contrast(1.05);
+    transform: scale(1.02);
+  }
+
+  .char-portrait-img.portrait-missing {
+    display: none;
+  }
+
+  .char-portrait-fallback {
+    display: none;
+    position: absolute;
+    inset: 0;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display, 'Courier New', monospace);
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--theme-text);
+    letter-spacing: 0.08em;
+    background:
+      radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--theme-border) 30%, transparent), transparent 60%),
+      #161d22;
+    text-transform: uppercase;
+  }
+
+  .char-portrait-img.portrait-missing + .char-portrait-fallback {
+    display: flex;
+  }
+
+  .char-identity-body {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .char-name {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0;
+    letter-spacing: 0.05em;
+    line-height: 1.2;
+  }
+
+  .char-role {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--accent-orange-bright);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .alias-row {
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    display: flex;
+    gap: 0.35rem;
+    align-items: baseline;
+    font-style: italic;
+  }
+
+  .alias-label {
+    font-style: normal;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+
+  .char-meta {
+    background: #14181c;
+    border: 1px solid #232b33;
+    padding: 0.75rem 0.9rem;
+    border-radius: 2px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    font-size: 0.78rem;
+  }
+
+  .meta-item {
+    display: flex;
+    gap: 0.6rem;
+    line-height: 1.4;
+  }
+
+  .meta-title {
+    font-size: 0.66rem;
+    font-weight: 700;
+    color: #72808c;
+    letter-spacing: 0.1em;
+    min-width: 65px;
+  }
+
+  .meta-desc {
+    color: #ede7dc;
+  }
+
+  .char-desc {
+    font-size: 0.88rem;
+    line-height: 1.55;
+    color: #cbd4dc;
+    margin: 0;
+    flex-grow: 1;
+  }
+
+  .char-quote {
+    background: #14171a;
+    border-left: 2px solid var(--theme-border);
+    padding: 0.65rem 0.85rem;
+    position: relative;
+    margin-top: 0.5rem;
+  }
+
+  .quote-mark {
+    font-family: Georgia, serif;
+    font-size: 1.4rem;
+    color: var(--theme-border);
+    position: absolute;
+    top: 0.2rem;
+    left: 0.4rem;
+    opacity: 0.5;
+  }
+
+  .quote-body {
+    margin: 0;
+    padding-left: 0.8rem;
+    font-family: 'Libre Baskerville', Georgia, serif;
+    font-size: 0.85rem;
+    font-style: italic;
+    color: #f2ede4;
+    line-height: 1.45;
+  }
+
+  .no-results {
+    text-align: center;
+    padding: 4rem 1rem;
+    color: var(--text-secondary);
+  }
+
+  .no-results-icon {
+    font-size: 2.5rem;
+    color: var(--accent-orange);
+    display: block;
+    margin-bottom: 0.5rem;
+  }
+</style>
