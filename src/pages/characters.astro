@@ -1,11 +1,16 @@
 ---
 // src/pages/characters.astro
+import fs from 'node:fs';
+import path from 'node:path';
 import Layout from '../layouts/Layout.astro';
 import charactersData from '../data/characters.json';
 import { getCategoryColor } from '../lib/categoryColors';
 import type { Character, CharacterCategory } from '../types/disco';
 
 const characters: Character[] = charactersData as Character[];
+
+const hasPortrait = (id: string) =>
+  fs.existsSync(path.join(process.cwd(), 'public', 'characters', `${id}.webp`));
 
 const categories: CharacterCategory[] = [
   'Investigating Detectives',
@@ -44,12 +49,15 @@ const categories: CharacterCategory[] = [
 
       <!-- Live Search Box -->
       <div class="search-wrapper">
-        <span class="search-icon">🔍</span>
+        <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"></circle>
+          <path d="M15.5 15.5 21 21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
+        </svg>
         <input 
           type="text" 
           id="character-search" 
           class="search-input" 
-          placeholder="Search by name, quote, alias, or faction (e.g. 'Dora', 'Pétanque', 'Necktie', 'Phasmid', 'Tommy')..." 
+          placeholder="Search by name, quote, alias, or faction…"
           aria-label="Filter characters"
         />
         <span class="results-counter" id="results-count">{characters.length} Entries cataloged</span>
@@ -89,20 +97,22 @@ const categories: CharacterCategory[] = [
                 <span class="badge-dot"></span>
                 {char.category}
               </span>
-              <span class="case-id">#{char.id.toUpperCase().slice(0, 10)}</span>
+              <span class="case-id" title={`#${char.id.toUpperCase()}`}>#{char.id.toUpperCase()}</span>
             </div>
 
             <div class="char-identity">
-              <div class="char-portrait" aria-hidden="true">
-                <img
-                  class="char-portrait-img"
-                  src={`/characters/${char.id}.webp`}
-                  alt={`Portrait of ${char.name}`}
-                  width="160"
-                  height="200"
-                  loading="lazy"
-                  decoding="async"
-                />
+              <div class:list={['char-portrait', { 'no-portrait': !hasPortrait(char.id) }]} aria-hidden="true">
+                {hasPortrait(char.id) && (
+                  <img
+                    class="char-portrait-img"
+                    src={`/characters/${char.id}.webp`}
+                    alt=""
+                    width="160"
+                    height="200"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                )}
                 <div class="char-portrait-fallback">
                   <span>{char.name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toUpperCase() ?? '').join('')}</span>
                 </div>
@@ -285,14 +295,16 @@ const categories: CharacterCategory[] = [
     max-width: 650px;
     margin-bottom: 1.5rem;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
   }
 
   .search-icon {
     position: absolute;
     left: 1rem;
-    font-size: 0.95rem;
-    color: var(--text-muted);
+    width: 1rem;
+    height: 1rem;
+    color: var(--text-secondary);
     pointer-events: none;
   }
 
@@ -314,8 +326,9 @@ const categories: CharacterCategory[] = [
   }
 
   .results-counter {
-    position: absolute;
-    right: 1rem;
+    flex-basis: 100%;
+    margin-top: 0.5rem;
+    text-align: right;
     font-size: 0.72rem;
     font-family: ui-monospace, monospace;
     color: var(--text-muted);
@@ -334,7 +347,7 @@ const categories: CharacterCategory[] = [
     border: 1px solid #2e3740;
     color: #9cb0bd;
     font-family: 'Space Grotesk', system-ui, sans-serif;
-    font-size: 0.68rem;
+    font-size: 0.7rem;
     font-weight: 700;
     letter-spacing: 0.08em;
     padding: 0.4rem 0.7rem;
@@ -352,7 +365,7 @@ const categories: CharacterCategory[] = [
   .filter-chip.active {
     background: #d96b27;
     border-color: #d96b27;
-    color: #f2ede4;
+    color: #15181b;
   }
 
   /* Grid Layout */
@@ -371,12 +384,13 @@ const categories: CharacterCategory[] = [
 
   @media (max-width: 480px) {
     .cards-grid {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 
   /* Character Card */
   .char-card {
+    min-width: 0;
     background: var(--bg-surface);
     border: 1px solid var(--border-color);
     border-top: 3px solid var(--theme-border);
@@ -399,6 +413,8 @@ const categories: CharacterCategory[] = [
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
   }
 
   .category-badge {
@@ -408,7 +424,7 @@ const categories: CharacterCategory[] = [
     background: var(--theme-bg);
     border: 1px solid var(--theme-border);
     color: var(--theme-text);
-    font-size: 0.68rem;
+    font-size: 0.7rem;
     font-weight: 700;
     letter-spacing: 0.12em;
     padding: 0.25rem 0.55rem;
@@ -424,10 +440,16 @@ const categories: CharacterCategory[] = [
   }
 
   .case-id {
-    font-size: 0.68rem;
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 50%;
+    overflow: hidden;
+    font-size: 0.7rem;
     font-family: ui-monospace, monospace;
     color: var(--text-muted);
     letter-spacing: 0.1em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .char-identity {
@@ -492,7 +514,8 @@ const categories: CharacterCategory[] = [
     text-transform: uppercase;
   }
 
-  .char-portrait-img.portrait-missing + .char-portrait-fallback {
+  .char-portrait-img.portrait-missing + .char-portrait-fallback,
+  .char-portrait.no-portrait .char-portrait-fallback {
     display: flex;
   }
 
@@ -552,7 +575,7 @@ const categories: CharacterCategory[] = [
   }
 
   .meta-title {
-    font-size: 0.66rem;
+    font-size: 0.7rem;
     font-weight: 700;
     color: #8a97a3;
     letter-spacing: 0.1em;
@@ -621,7 +644,7 @@ const categories: CharacterCategory[] = [
     padding-top: 0.85rem;
     border-top: 1px solid var(--border-subtle);
     color: var(--accent-orange-bright);
-    font-size: 0.68rem;
+    font-size: 0.7rem;
     font-weight: 700;
     letter-spacing: 0.14em;
     text-decoration: none;

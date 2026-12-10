@@ -29,7 +29,7 @@ const categories: ThoughtCategory[] = [...new Set(thoughts.map((thought) => thou
           type="text"
           id="thought-search"
           class="search-input"
-          placeholder="Search by thought, category, problem, or effect (e.g. 'taxation', 'apocalypse', 'paperwork')..."
+          placeholder="Search by thought, category, problem, or effect…"
           aria-label="Filter thoughts"
         />
         <span class="results-counter" id="results-count" aria-live="polite">{thoughts.length} Thoughts cataloged</span>
@@ -233,6 +233,7 @@ const categories: ThoughtCategory[] = [...new Set(thoughts.map((thought) => thou
     max-width: 650px;
     margin-bottom: 1.5rem;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
   }
 
@@ -269,8 +270,9 @@ const categories: ThoughtCategory[] = [...new Set(thoughts.map((thought) => thou
   }
 
   .results-counter {
-    position: absolute;
-    right: 1rem;
+    flex-basis: 100%;
+    margin-top: 0.5rem;
+    text-align: right;
     font-size: 0.72rem;
     font-family: ui-monospace, monospace;
     color: var(--text-secondary);
@@ -288,7 +290,7 @@ const categories: ThoughtCategory[] = [...new Set(thoughts.map((thought) => thou
     border: 1px solid #2e3740;
     color: #9cb0bd;
     font-family: 'Space Grotesk', system-ui, sans-serif;
-    font-size: 0.68rem;
+    font-size: 0.7rem;
     font-weight: 700;
     letter-spacing: 0.08em;
     padding: 0.4rem 0.7rem;
@@ -311,7 +313,7 @@ const categories: ThoughtCategory[] = [...new Set(thoughts.map((thought) => thou
   .filter-chip.active {
     background: var(--accent-orange);
     border-color: var(--accent-orange);
-    color: #f2ede4;
+    color: #15181b;
   }
 
   .thought-content {
@@ -355,7 +357,7 @@ const categories: ThoughtCategory[] = [...new Set(thoughts.map((thought) => thou
   }
 
   .spine-index {
-    font-size: 0.66rem;
+    font-size: 0.7rem;
     font-family: ui-monospace, monospace;
     letter-spacing: 0.1em;
     color: var(--text-secondary);
@@ -369,7 +371,7 @@ const categories: ThoughtCategory[] = [...new Set(thoughts.map((thought) => thou
   }
 
   .spine-label {
-    font-size: 0.6rem;
+    font-size: 0.7rem;
     font-weight: 700;
     letter-spacing: 0.14em;
     color: var(--text-secondary);
@@ -388,7 +390,7 @@ const categories: ThoughtCategory[] = [...new Set(thoughts.map((thought) => thou
     background: rgba(217, 107, 39, 0.12);
     border: 1px solid var(--accent-orange-muted);
     color: var(--accent-orange-bright);
-    font-size: 0.66rem;
+    font-size: 0.7rem;
     font-weight: 700;
     letter-spacing: 0.1em;
     padding: 0.22rem 0.55rem;
@@ -428,7 +430,7 @@ const categories: ThoughtCategory[] = [...new Set(thoughts.map((thought) => thou
   }
 
   .thought-field h3 {
-    font-size: 0.62rem;
+    font-size: 0.7rem;
     font-weight: 700;
     letter-spacing: 0.14em;
     margin: 0 0 0.35rem;

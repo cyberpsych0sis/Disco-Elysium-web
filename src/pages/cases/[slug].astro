@@ -3,6 +3,7 @@
 import Layout from '../../layouts/Layout.astro';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import { characterById, skillById, thoughtById } from '../../lib/archive';
+import { lightenForDark } from '../../lib/categoryColors';
 import type { Character, Skill, Thought } from '../../types/disco';
 
 export async function getStaticPaths() {
@@ -50,17 +51,17 @@ const statusStyles: Record<string, string> = {
 <Layout title={`${title} — Disco Elysium Case Ledger`} description={summary} activeTab="cases">
   <section class="relative overflow-hidden border-b border-border-main bg-[radial-gradient(circle_at_50%_10%,#222830_0%,#15181b_80%)]">
     <div class="mx-auto w-full max-w-6xl px-5 pt-8 pb-10 sm:px-6 sm:pt-10">
-      <nav aria-label="Breadcrumb" class="text-[0.68rem] font-bold tracking-[0.14em] uppercase">
+      <nav aria-label="Breadcrumb" class="text-[0.7rem] font-bold tracking-[0.14em] uppercase">
         <a href="/cases" class="text-text-muted transition-colors hover:text-accent-orange-bright">← Case Ledger</a>
         <span class="px-2 text-text-muted" aria-hidden="true">/</span>
         <span class="font-mono text-text-secondary">{caseCode}</span>
       </nav>
 
       <div class="mt-6 flex flex-wrap items-center gap-3">
-        <span class={`border px-2.5 py-1 text-[0.62rem] font-bold tracking-[0.14em] uppercase ${statusStyles[status] ?? 'border-border-main text-text-secondary'}`}>
+        <span class={`border px-2.5 py-1 text-[0.7rem] font-bold tracking-[0.14em] uppercase ${statusStyles[status] ?? 'border-border-main text-text-secondary'}`}>
           {status}
         </span>
-        <span class="font-mono text-[0.68rem] tracking-[0.12em] text-text-muted">{district}</span>
+        <span class="font-mono text-[0.7rem] tracking-[0.12em] text-text-muted">{district}</span>
       </div>
 
       <h1 class="mt-4 max-w-4xl text-[clamp(1.9rem,4.2vw,3rem)] font-bold leading-tight tracking-[0.02em] text-text-primary">
@@ -72,19 +73,19 @@ const statusStyles: Record<string, string> = {
 
       <dl class="mt-8 grid grid-cols-1 gap-px overflow-hidden border border-border-main bg-border-main sm:grid-cols-2 lg:grid-cols-4">
         <div class="min-w-0 bg-bg-surface px-4 py-3">
-          <dt class="text-[0.62rem] font-bold tracking-[0.14em] text-text-muted uppercase">Case code</dt>
+          <dt class="text-[0.7rem] font-bold tracking-[0.14em] text-text-muted uppercase">Case code</dt>
           <dd class="mt-1 font-mono text-sm text-text-primary">{caseCode}</dd>
         </div>
         <div class="min-w-0 bg-bg-surface px-4 py-3">
-          <dt class="text-[0.62rem] font-bold tracking-[0.14em] text-text-muted uppercase">Filed</dt>
+          <dt class="text-[0.7rem] font-bold tracking-[0.14em] text-text-muted uppercase">Filed</dt>
           <dd class="mt-1 font-mono text-sm text-text-primary">{date}</dd>
         </div>
         <div class="min-w-0 bg-bg-surface px-4 py-3">
-          <dt class="text-[0.62rem] font-bold tracking-[0.14em] text-text-muted uppercase">District</dt>
+          <dt class="text-[0.7rem] font-bold tracking-[0.14em] text-text-muted uppercase">District</dt>
           <dd class="mt-1 text-sm text-text-primary">{district}</dd>
         </div>
         <div class="min-w-0 bg-bg-surface px-4 py-3 sm:col-span-2 lg:col-span-1">
-          <dt class="text-[0.62rem] font-bold tracking-[0.14em] text-text-muted uppercase">Lead officer</dt>
+          <dt class="text-[0.7rem] font-bold tracking-[0.14em] text-text-muted uppercase">Lead officer</dt>
           <dd class="mt-1 text-sm text-text-primary">{leadOfficer}</dd>
         </div>
       </dl>
@@ -93,7 +94,7 @@ const statusStyles: Record<string, string> = {
 
   <div class="mx-auto grid w-full max-w-6xl grid-cols-1 gap-8 px-5 py-12 sm:px-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
     <article class="min-w-0 border border-border-main bg-bg-surface p-6 sm:p-8">
-      <p class="mb-6 border-b border-border-subtle pb-4 text-[0.66rem] font-bold tracking-[0.2em] text-accent-orange uppercase">
+      <p class="mb-6 border-b border-border-subtle pb-4 text-[0.7rem] font-bold tracking-[0.2em] text-accent-orange uppercase">
         RCM field report — transcript
       </p>
       <div class="case-prose">
@@ -103,7 +104,7 @@ const statusStyles: Record<string, string> = {
 
     <aside class="min-w-0 space-y-6" aria-label="Case cross-references">
       <section class="border border-border-main bg-bg-surface">
-        <h2 class="border-b border-border-subtle px-4 py-3 text-[0.68rem] font-bold tracking-[0.16em] text-text-primary uppercase">
+        <h2 class="border-b border-border-subtle px-4 py-3 text-[0.7rem] font-bold tracking-[0.16em] text-text-primary uppercase">
           Citizens on file <span class="text-text-muted">({characters.length})</span>
         </h2>
         {characters.length === 0 ? (
@@ -126,7 +127,7 @@ const statusStyles: Record<string, string> = {
       </section>
 
       <section class="border border-border-main bg-bg-surface">
-        <h2 class="border-b border-border-subtle px-4 py-3 text-[0.68rem] font-bold tracking-[0.16em] text-text-primary uppercase">
+        <h2 class="border-b border-border-subtle px-4 py-3 text-[0.7rem] font-bold tracking-[0.16em] text-text-primary uppercase">
           Skills involved <span class="text-text-muted">({skills.length})</span>
         </h2>
         {skills.length === 0 ? (
@@ -138,7 +139,7 @@ const statusStyles: Record<string, string> = {
                 <a href="/skills" class="group flex min-w-0 items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-bg-elevated">
                   <span class="min-w-0">
                     <span class="block truncate text-sm font-semibold text-text-primary group-hover:text-accent-orange-bright">{skill.name}</span>
-                    <span class="mt-0.5 block text-[0.7rem] font-bold tracking-[0.1em] uppercase" style={`color: ${skill.color}`}>{skill.attribute}</span>
+                    <span class="mt-0.5 block text-[0.7rem] font-bold tracking-[0.1em] uppercase" style={`color: ${lightenForDark(skill.color)}`}>{skill.attribute}</span>
                   </span>
                   <span class="shrink-0 text-accent-orange opacity-0 transition-opacity group-hover:opacity-100" aria-hidden="true">→</span>
                 </a>
@@ -149,7 +150,7 @@ const statusStyles: Record<string, string> = {
       </section>
 
       <section class="border border-border-main bg-bg-surface">
-        <h2 class="border-b border-border-subtle px-4 py-3 text-[0.68rem] font-bold tracking-[0.16em] text-text-primary uppercase">
+        <h2 class="border-b border-border-subtle px-4 py-3 text-[0.7rem] font-bold tracking-[0.16em] text-text-primary uppercase">
           Thoughts recorded <span class="text-text-muted">({thoughts.length})</span>
         </h2>
         {thoughts.length === 0 ? (
@@ -176,7 +177,7 @@ const statusStyles: Record<string, string> = {
   <nav class="mx-auto flex w-full max-w-6xl flex-col gap-3 px-5 pb-14 sm:flex-row sm:justify-between sm:px-6" aria-label="Case navigation">
     {prev ? (
       <a href={`/cases/${prev.id}`} class="group min-w-0 border border-border-main bg-bg-surface px-4 py-3 transition-colors hover:border-accent-orange/60">
-        <span class="block text-[0.62rem] font-bold tracking-[0.14em] text-text-muted uppercase">← Previous file</span>
+        <span class="block text-[0.7rem] font-bold tracking-[0.14em] text-text-muted uppercase">← Previous file</span>
         <span class="mt-1 block truncate text-sm font-semibold text-text-primary group-hover:text-accent-orange-bright">{prev.data.title}</span>
       </a>
     ) : (
@@ -184,7 +185,7 @@ const statusStyles: Record<string, string> = {
     )}
     {next ? (
       <a href={`/cases/${next.id}`} class="group min-w-0 border border-border-main bg-bg-surface px-4 py-3 text-right transition-colors hover:border-accent-orange/60">
-        <span class="block text-[0.62rem] font-bold tracking-[0.14em] text-text-muted uppercase">Next file →</span>
+        <span class="block text-[0.7rem] font-bold tracking-[0.14em] text-text-muted uppercase">Next file →</span>
         <span class="mt-1 block truncate text-sm font-semibold text-text-primary group-hover:text-accent-orange-bright">{next.data.title}</span>
       </a>
     ) : (

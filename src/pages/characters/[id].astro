@@ -1,9 +1,11 @@
 ---
 // src/pages/characters/[id].astro
+import fs from 'node:fs';
+import path from 'node:path';
 import Layout from '../../layouts/Layout.astro';
 import { getCollection } from 'astro:content';
 import charactersData from '../../data/characters.json';
-import { getCategoryColor } from '../../lib/categoryColors';
+import { getCategoryColor, lightenForDark } from '../../lib/categoryColors';
 import { getRelatedSkillsForCharacter, getRelatedThoughtsForCharacter } from '../../lib/archive';
 import type { Character } from '../../types/disco';
 
@@ -23,6 +25,9 @@ interface Props {
 
 const { character } = Astro.props;
 const theme = getCategoryColor(character.category);
+const hasPortrait = fs.existsSync(
+  path.join(process.cwd(), 'public', 'characters', `${character.id}.webp`),
+);
 const relatedSkills = getRelatedSkillsForCharacter(character);
 const relatedThoughts = getRelatedThoughtsForCharacter(character);
 const relatedCases = (await getCollection('cases')).filter((entry) =>
@@ -44,33 +49,38 @@ const initials = character.name
 >
   <section class="relative overflow-hidden border-b border-border-main bg-[radial-gradient(circle_at_50%_10%,#222830_0%,#15181b_80%)]">
     <div class="mx-auto w-full max-w-6xl px-5 pt-8 pb-12 sm:px-6 sm:pt-10">
-      <nav aria-label="Breadcrumb" class="text-[0.68rem] font-bold tracking-[0.14em] uppercase">
+      <nav aria-label="Breadcrumb" class="text-[0.7rem] font-bold tracking-[0.14em] uppercase">
         <a href="/characters" class="text-text-muted transition-colors hover:text-accent-orange-bright">← Citizens Dossier</a>
       </nav>
 
       <div class="mt-6 grid grid-cols-1 items-start gap-8 md:grid-cols-[minmax(0,240px)_minmax(0,1fr)]">
         <figure class="mx-auto w-full max-w-[240px] md:mx-0">
           <div class="relative aspect-[4/5] overflow-hidden border bg-[#14191e] shadow-[0_12px_30px_rgba(0,0,0,0.4)]" style={`border-color: ${theme.border};`}>
-            <img
-              class="character-portrait absolute inset-0 h-full w-full object-cover"
-              src={`/characters/${character.id}.webp`}
-              alt={`Portrait of ${character.name}`}
-              width="240"
-              height="300"
-              loading="eager"
-              decoding="async"
-            />
-            <div class="character-fallback absolute inset-0 place-items-center text-3xl font-bold tracking-[0.12em]" style={`color: ${theme.text}; background: ${theme.bg};`}>
+            {hasPortrait && (
+              <img
+                class="character-portrait absolute inset-0 h-full w-full object-cover"
+                src={`/characters/${character.id}.webp`}
+                alt={`Portrait of ${character.name}`}
+                width="240"
+                height="300"
+                loading="eager"
+                decoding="async"
+              />
+            )}
+            <div
+              class:list={['character-fallback absolute inset-0 place-items-center text-3xl font-bold tracking-[0.12em]', { 'is-visible': !hasPortrait }]}
+              style={`color: ${theme.text}; background: ${theme.bg};`}
+            >
               {initials}
             </div>
           </div>
-          <figcaption class="mt-2 border border-border-main bg-bg-surface px-3 py-2 text-center font-mono text-[0.62rem] tracking-[0.12em] text-text-muted uppercase">
+          <figcaption class="mt-2 border border-border-main bg-bg-surface px-3 py-2 text-center font-mono text-[0.7rem] tracking-[0.12em] text-text-muted uppercase">
             RCM // Citizen record
           </figcaption>
         </figure>
 
         <div class="min-w-0">
-          <span class="inline-flex items-center gap-2 border px-2.5 py-1 text-[0.64rem] font-bold tracking-[0.12em] uppercase" style={`border-color: ${theme.border}; background: ${theme.bg}; color: ${theme.text};`}>
+          <span class="inline-flex items-center gap-2 border px-2.5 py-1 text-[0.7rem] font-bold tracking-[0.12em] uppercase" style={`border-color: ${theme.border}; background: ${theme.bg}; color: ${theme.text};`}>
             <span class="h-1.5 w-1.5 rounded-full" style={`background: ${theme.text};`} aria-hidden="true"></span>
             {character.category}
           </span>
@@ -82,7 +92,7 @@ const initials = character.name
 
           {character.aliases && character.aliases.length > 0 && (
             <p class="mt-3 text-sm text-text-secondary">
-              <span class="text-[0.68rem] font-bold tracking-[0.1em] text-text-muted uppercase">AKA:</span>{' '}
+              <span class="text-[0.7rem] font-bold tracking-[0.1em] text-text-muted uppercase">AKA:</span>{' '}
               {character.aliases.join(' • ')}
             </p>
           )}
@@ -93,15 +103,15 @@ const initials = character.name
 
           <dl class="mt-7 grid grid-cols-1 gap-px overflow-hidden border border-border-main bg-border-main sm:grid-cols-3">
             <div class="min-w-0 bg-bg-surface px-4 py-3">
-              <dt class="text-[0.62rem] font-bold tracking-[0.14em] text-text-muted uppercase">Faction</dt>
+              <dt class="text-[0.7rem] font-bold tracking-[0.14em] text-text-muted uppercase">Faction</dt>
               <dd class="mt-1 text-sm text-text-primary">{character.faction}</dd>
             </div>
             <div class="min-w-0 bg-bg-surface px-4 py-3">
-              <dt class="text-[0.62rem] font-bold tracking-[0.14em] text-text-muted uppercase">Location</dt>
+              <dt class="text-[0.7rem] font-bold tracking-[0.14em] text-text-muted uppercase">Location</dt>
               <dd class="mt-1 text-sm text-text-primary">{character.location}</dd>
             </div>
             <div class="min-w-0 bg-bg-surface px-4 py-3">
-              <dt class="text-[0.62rem] font-bold tracking-[0.14em] text-text-muted uppercase">Registry</dt>
+              <dt class="text-[0.7rem] font-bold tracking-[0.14em] text-text-muted uppercase">Registry</dt>
               <dd class="mt-1 font-mono text-sm text-text-primary">#{character.id.slice(0, 12).toUpperCase()}</dd>
             </div>
           </dl>
@@ -112,19 +122,19 @@ const initials = character.name
 
   <div class="mx-auto grid w-full max-w-6xl grid-cols-1 gap-8 px-5 py-12 sm:px-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
     <article class="min-w-0 border border-border-main bg-bg-surface p-6 sm:p-8">
-      <h2 class="border-b border-border-subtle pb-3 text-[0.68rem] font-bold tracking-[0.2em] text-accent-orange uppercase">
+      <h2 class="border-b border-border-subtle pb-3 text-[0.7rem] font-bold tracking-[0.2em] text-accent-orange uppercase">
         Field notes
       </h2>
       <p class="mt-5 text-[0.95rem] leading-relaxed text-text-secondary">{character.description}</p>
 
       {relatedCases.length > 0 && (
         <section class="mt-8 border-t border-border-subtle pt-6">
-          <h3 class="text-[0.66rem] font-bold tracking-[0.16em] text-text-muted uppercase">Appears in case files</h3>
+          <h3 class="text-[0.7rem] font-bold tracking-[0.16em] text-text-muted uppercase">Appears in case files</h3>
           <ul class="mt-3 flex flex-wrap gap-2">
             {relatedCases.map((entry) => (
               <li>
                 <a href={`/cases/${entry.id}`} class="inline-flex items-center gap-2 border border-border-main bg-bg-primary px-3 py-2 text-xs font-semibold text-text-secondary transition-colors hover:border-accent-orange/60 hover:text-accent-orange-bright">
-                  <span class="font-mono text-[0.62rem] text-text-muted">{entry.data.caseCode}</span>
+                  <span class="font-mono text-[0.7rem] text-text-muted">{entry.data.caseCode}</span>
                   {entry.data.title}
                 </a>
               </li>
@@ -136,7 +146,7 @@ const initials = character.name
 
     <aside class="min-w-0 space-y-6" aria-label="Character cross-references">
       <section class="border border-border-main bg-bg-surface">
-        <h2 class="border-b border-border-subtle px-4 py-3 text-[0.68rem] font-bold tracking-[0.16em] text-text-primary uppercase">
+        <h2 class="border-b border-border-subtle px-4 py-3 text-[0.7rem] font-bold tracking-[0.16em] text-text-primary uppercase">
           Resonant skills <span class="text-text-muted">({relatedSkills.length})</span>
         </h2>
         {relatedSkills.length === 0 ? (
@@ -148,7 +158,7 @@ const initials = character.name
                 <a href="/skills" class="group flex min-w-0 items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-bg-elevated">
                   <span class="min-w-0">
                     <span class="block truncate text-sm font-semibold text-text-primary group-hover:text-accent-orange-bright">{skill.name}</span>
-                    <span class="mt-0.5 block text-[0.7rem] font-bold tracking-[0.1em] uppercase" style={`color: ${skill.color}`}>{skill.attribute}</span>
+                    <span class="mt-0.5 block text-[0.7rem] font-bold tracking-[0.1em] uppercase" style={`color: ${lightenForDark(skill.color)}`}>{skill.attribute}</span>
                   </span>
                   <span class="shrink-0 text-accent-orange opacity-0 transition-opacity group-hover:opacity-100" aria-hidden="true">→</span>
                 </a>
@@ -159,7 +169,7 @@ const initials = character.name
       </section>
 
       <section class="border border-border-main bg-bg-surface">
-        <h2 class="border-b border-border-subtle px-4 py-3 text-[0.68rem] font-bold tracking-[0.16em] text-text-primary uppercase">
+        <h2 class="border-b border-border-subtle px-4 py-3 text-[0.7rem] font-bold tracking-[0.16em] text-text-primary uppercase">
           Thoughts stirred <span class="text-text-muted">({relatedThoughts.length})</span>
         </h2>
         {relatedThoughts.length === 0 ? (
@@ -205,7 +215,8 @@ const initials = character.name
     display: none;
   }
 
-  .character-portrait.is-missing + .character-fallback {
+  .character-portrait.is-missing + .character-fallback,
+  .character-fallback.is-visible {
     display: grid;
   }
 </style>
