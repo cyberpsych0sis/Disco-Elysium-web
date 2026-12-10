@@ -1,0 +1,73 @@
+---
+// src/pages/404.astro
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout
+  title="Record Not Found — Revachol Public Archive"
+  description="The requested record is not in the Precinct 41 archive. Return to the citizens dossier, case ledger, or thought cabinet."
+>
+  <section class="relative overflow-hidden border-b border-border-main bg-[radial-gradient(circle_at_50%_0%,#222830_0%,#15181b_78%)]">
+    <div class="mx-auto w-full max-w-6xl px-5 pt-16 pb-14 sm:px-6 sm:pt-20">
+      <p class="inline-flex items-center gap-3 border border-accent-orange px-3 py-1.5 text-[0.7rem] font-extrabold tracking-[0.16em] text-accent-orange-bright uppercase">
+        Error 404 <span class="text-text-secondary" aria-hidden="true">//</span>
+        <span class="font-mono text-[0.7rem] font-normal tracking-[0.1em] text-text-secondary">RECORD-MISSING</span>
+      </p>
+
+      <h1 class="mt-6 text-[clamp(2.2rem,5vw,3.6rem)] font-bold uppercase leading-[0.95] tracking-[0.06em] text-text-primary">
+        This record is<br class="hidden sm:block" /> <span class="text-accent-orange">not in the archive</span>
+      </h1>
+
+      <p class="mt-5 max-w-[52ch] font-serif text-lg italic leading-relaxed text-text-secondary">
+        The filing clerk shrugs. Either the page was moved, the case was sealed, or the city simply refused to remember it.
+      </p>
+      <p class="mt-3 max-w-[52ch] text-sm leading-relaxed text-text-secondary">
+        Check the address for a typo, or start again from one of the precinct registers below.
+      </p>
+
+      <div class="mt-9 flex flex-wrap items-center gap-3">
+        <a
+          href="/"
+          class="inline-flex items-center gap-2 border border-accent-orange bg-accent-orange px-5 py-3 text-[0.72rem] font-bold tracking-[0.14em] text-[#15181b] uppercase transition-colors hover:bg-accent-orange-bright focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-orange-bright"
+        >
+          Return to archive
+          <span aria-hidden="true">→</span>
+        </a>
+        <a
+          href="/characters"
+          class="inline-flex items-center gap-2 border border-border-main px-5 py-3 text-[0.72rem] font-bold tracking-[0.14em] text-text-primary uppercase transition-colors hover:border-accent-orange hover:text-accent-orange-bright focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-orange-bright"
+        >
+          Citizens dossier
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="mx-auto w-full max-w-6xl px-5 py-12 sm:px-6">
+    <h2 class="font-mono text-[0.7rem] font-bold tracking-[0.18em] text-text-muted uppercase">
+      Continue the investigation
+    </h2>
+    <ul class="mt-5 grid gap-px border border-border-main bg-border-main sm:grid-cols-3">
+      {[
+        { href: '/characters', title: 'Citizens Dossier', copy: '80 people of interest, filed by faction and role.' },
+        { href: '/cases', title: 'Case Ledger', copy: 'Four Martinaise investigations with linked evidence.' },
+        { href: '/thoughts', title: 'Thought Cabinet', copy: 'Twelve ideological thoughts and their effects.' },
+      ].map((item) => (
+        <li class="bg-bg-primary">
+          <a
+            href={item.href}
+            class="group flex h-full flex-col gap-2 bg-bg-surface/40 p-6 transition-colors hover:bg-bg-elevated focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-orange-bright"
+          >
+            <span class="text-base font-bold tracking-[0.08em] text-text-primary uppercase group-hover:text-accent-orange-bright">
+              {item.title}
+            </span>
+            <span class="text-sm leading-relaxed text-text-secondary">{item.copy}</span>
+            <span class="mt-auto pt-3 font-mono text-[0.7rem] tracking-[0.14em] text-accent-orange uppercase">
+              Open <span aria-hidden="true">→</span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+</Layout>

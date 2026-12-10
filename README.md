@@ -25,6 +25,7 @@ This is a non-commercial fan project created for educational purposes.
 | `/characters/[id]` | Dynamic citizen dossier with linked skills, thoughts, and cases |
 | `/skills` | Skills grouped by attribute, with detail dialogs |
 | `/thoughts` | Searchable Thought Cabinet |
+| `/404` | Custom "record not found" page with recovery links |
 
 ## JSON API
 

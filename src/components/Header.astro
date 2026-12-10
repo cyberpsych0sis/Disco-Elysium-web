@@ -75,6 +75,7 @@ const navLinks = [
             <a 
               href={link.href} 
               class={`nav-link ${activeTab === link.name.toLowerCase() ? 'active' : ''}`}
+              aria-current={activeTab === link.name.toLowerCase() ? 'page' : undefined}
             >
               {link.name}
             </a>
