@@ -163,8 +163,8 @@ const categories: CharacterCategory[] = [
     </div>
 
     <!-- Empty search fallback -->
-    <div id="no-results" class="no-results" style="display: none;">
-      <span class="no-results-icon">∅</span>
+    <div id="no-results" class="no-results" hidden>
+      <span class="no-results-icon" aria-hidden="true">∅</span>
       <h3>NO CITIZEN RECORD FOUND</h3>
       <p>No persons of interest match the query in the 41st Precinct archive.</p>
     </div>
@@ -188,12 +188,9 @@ const categories: CharacterCategory[] = [
       const categoryMatch = activeCategory === 'all' || card.getAttribute('data-category') === activeCategory;
       const searchMatch = !searchTerm || (card.getAttribute('data-search-text') || '').includes(searchTerm);
 
-      if (categoryMatch && searchMatch) {
-        card.style.display = 'flex';
-        visibleCount++;
-      } else {
-        card.style.display = 'none';
-      }
+      const visible = categoryMatch && searchMatch;
+      card.hidden = !visible;
+      if (visible) visibleCount++;
     });
 
     if (resultsCount) {
@@ -201,7 +198,7 @@ const categories: CharacterCategory[] = [
     }
 
     if (noResults) {
-      noResults.style.display = visibleCount === 0 ? 'block' : 'none';
+      noResults.hidden = visibleCount !== 0;
     }
   }
 
@@ -620,6 +617,11 @@ const categories: CharacterCategory[] = [
     font-style: italic;
     color: #f2ede4;
     line-height: 1.45;
+  }
+
+  .char-card[hidden],
+  .no-results[hidden] {
+    display: none;
   }
 
   .no-results {

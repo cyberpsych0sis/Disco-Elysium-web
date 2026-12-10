@@ -93,7 +93,7 @@ const categories: ThoughtCategory[] = [...new Set(thoughts.map((thought) => thou
       ))}
     </div>
 
-    <div id="no-results" class="no-results" style="display: none;">
+    <div id="no-results" class="no-results" hidden>
       <span class="no-results-icon" aria-hidden="true">∅</span>
       <h3>NO THOUGHT REGISTERED</h3>
       <p>No entry in the cabinet matches the current query.</p>
@@ -128,7 +128,7 @@ const categories: ThoughtCategory[] = [...new Set(thoughts.map((thought) => thou
     }
 
     if (noResults) {
-      noResults.style.display = visibleCount === 0 ? 'block' : 'none';
+      noResults.hidden = visibleCount !== 0;
     }
   }
 
@@ -457,6 +457,10 @@ const categories: ThoughtCategory[] = [...new Set(thoughts.map((thought) => thou
 
   .field-perm h3 {
     color: #7faac2;
+  }
+
+  .no-results[hidden] {
+    display: none;
   }
 
   .no-results {
